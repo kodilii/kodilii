@@ -1,0 +1,12 @@
+{
+  "name": "kodilii",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.14.0" },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "npm --prefix frontend run build",
+    "test": "node --test backend/test/*.test.js frontend/src/*.test.js",
+    "backend": "npm --prefix backend start"
+  }
+}
