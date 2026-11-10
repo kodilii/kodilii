@@ -1,0 +1,81 @@
+# Guia dos arquivos do Kodilii
+
+Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são publicados em lotes separados; a interface precisa da API para iniciar uma jornada real.
+
+## Raiz e catálogo compartilhado
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `.gitignore` | Exclui chaves `.env`, dependências instaladas, build e bancos SQLite locais. |
+| `package.json` | Comandos conjuntos de desenvolvimento, testes e build; requisito de versão do Node. |
+| `README.md` | Instruções de instalação, execução, funcionalidades e organização geral. |
+| `shared/package.json` | Define o catálogo compartilhado como módulo JavaScript ESM. |
+| `shared/catalog.js` | IDs, nomes e XP públicos das quatro lições e da missão de prompts; não contém gabaritos. |
+
+## Frontend
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `frontend/package.json` | Dependências React, Vite e Lucide e comandos de desenvolvimento/build. |
+| `frontend/package-lock.json` | Registra versões e integridade das dependências para instalações reproduzíveis. |
+| `frontend/index.html` | Documento de entrada e elemento em que o React monta a interface. |
+| `frontend/vite.config.js` | Plugin React, endereço e portas locais, proxy de `/api` para o backend. |
+| `frontend/src/main.jsx` | Monta o React em StrictMode e carrega o CSS global. |
+| `frontend/src/App.jsx` | Tela inicial, sidebar, trilha horizontal, unidade 2, navegação e estado do progresso recebido da API. |
+| `frontend/src/styles.css` | Tema escuro roxo/amarelo, tipografia, responsividade e estilos de trilha, exercícios e chat. |
+| `frontend/src/Lesson.jsx` | Introdução, perguntas, seleção, feedback, novas tentativas e conclusão das lições objetivas. |
+| `frontend/src/PromptMission.jsx` | Chat com Kodi: histórico recente, missão, critérios, envio, estados de espera/erro e conclusão. |
+| `frontend/src/api.js` | Requisições com cookie, timeout, mensagens de erro e migração do progresso local para a sessão. |
+| `frontend/src/progress.js` | Normalização do progresso antigo e cálculo de estado das lições; a API é a autoridade do progresso atual. |
+| `frontend/src/api.test.js` | Verifica inicialização da sessão, confirmação do cookie, migração e falhas de comunicação. |
+| `frontend/src/progress.test.js` | Verifica desbloqueio, XP, repetição de lições e leitura de dados locais inválidos. |
+
+## Imagens
+
+Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `mascote-tablet.png` e `mascote-acenando.png`; as demais são preservadas como material visual fornecido para evolução do projeto. Os nomes abaixo identificam os arquivos, não uma descrição visual verificada das imagens não utilizadas.
+
+| Arquivo | Uso nesta etapa |
+| --- | --- |
+| `mascote-tablet.png` | Kodi na abertura, nas lições e no avatar do chat. |
+| `mascote-acenando.png` | Kodi acompanhando a trilha. |
+| `mascote-feliz.png` | Expressão adicional disponível para futuras telas. |
+| `Kodi Compartilha uma Dica.png` | Imagem adicional reservada para situações de ajuda. |
+| `Mascote Amarelo Pensando com Interrogação.png` | Imagem adicional para situações de reflexão. |
+| `Mascote Amarelo em Pulo de Celebração.png` | Imagem adicional para celebrações. |
+| `kodili-morro.png` | Material visual adicional, sem importação na interface atual. |
+| `logo-branco.png` | Imagem de logo disponível; a marca atual também é composta em React/CSS. |
+| `Imagem do ChatGPT 5 de nov. de 2026, 10_40_33-1.png` | Variante visual preservada com o nome original, sem uso no código atual. |
+| `Imagem do ChatGPT 5 de nov. de 2026, 10_40_33-2.png` | Variante visual preservada com o nome original, sem uso no código atual. |
+| `Imagem do ChatGPT 5 de nov. de 2026, 10_40_34-3.png` | Variante visual preservada com o nome original, sem uso no código atual. |
+| `Imagem do ChatGPT 5 de nov. de 2026, 10_40_35-4.png` | Variante visual preservada com o nome original, sem uso no código atual. |
+
+## Backend
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `backend/package.json` | Comandos de execução e testes do backend; utiliza HTTP e SQLite nativos do Node. |
+| `backend/.env.example` | Exemplo sem segredo: chave vazia, modelo Gemini, porta, host, origem e cookie. O `.env` real fica na raiz. |
+| `backend/src/server.js` | Carrega o `.env` da raiz, configura o tutor e o banco, abre a porta HTTP e trata encerramento. |
+| `backend/src/app.js` | Rotas HTTP, sessão anônima, validação de pedidos, histórico em memória e ligação entre tutor e progresso. |
+| `backend/src/store.js` | Esquema e migrações SQLite, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
+| `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
+| `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
+| `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
+| `backend/test/tutor.test.js` | Testa cliente Gemini com respostas simuladas, erros, migrações, recompensa única e progressão de ajuda. |
+| `backend/test/content.test.js` | Valida a estrutura das questões e dos gabaritos; separado dos testes do frontend. |
+
+## Scripts e documentação
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `scripts/dev.js` | Inicia frontend e backend juntos e encerra os dois quando o processo é interrompido. |
+| `scripts/check-gemini.js` | Faz uma chamada real com exemplo fictício para diagnosticar a configuração, sem imprimir a chave. Consome uma chamada da cota. |
+| `docs/backend.md` | Contrato da API, persistência, migrações, configuração Gemini, limites, ajuda gradual e backup. |
+| `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
+| `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
+
+## O que não é publicado
+
+O `.env` real contém a chave e permanece local. `backend/data/` contém o progresso local, também excluído. `frontend/node_modules/`, `backend/node_modules/` e `frontend/dist/` são dependências ou artefatos gerados e não fazem parte dos commits.
+
+Os commits usam Conventional Commits com descrições em português: `feat` para funcionalidades, `chore` para configuração, `test` para validações e `docs` para documentação. Os escopos distinguem `frontend`, `backend`, `compartilhado`, `repositorio` e `desenvolvimento`.
