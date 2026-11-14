@@ -37,4 +37,4 @@ O projeto é uma demonstração acadêmica operada por adultos com cenários fic
 - Intervalo entre mensagens: aguarde 10 segundos. Há limites locais de 5 chamadas/minuto e 20 por janela móvel de 24 horas, além da cota do Google.
 - Histórico sumiu: ele expira após 30 minutos sem uso ou reinício do servidor. XP permanece no SQLite; excluir cookies cria outra sessão.
 
-Os diagnósticos `node scripts/check-gemini.js` (uma chamada) e `node scripts/check-kodi-conversation.js` (quatro chamadas) usam exemplos fictícios e não alteram o progresso. Consomem a cota real do provedor; não execute repetidamente durante a apresentação.
+Os diagnósticos `node scripts/check-gemini.js` (uma chamada, até duas com repetição) e `node scripts/check-kodi-conversation.js` (quatro chamadas, até oito com repetições) usam exemplos fictícios e não alteram o progresso. Consomem a cota real do provedor; não execute repetidamente durante a apresentação.

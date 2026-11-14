@@ -7,8 +7,14 @@ const envPath = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envPath)) loadEnvFile(envPath);
 console.log('Chave configurada:', Boolean(process.env.GEMINI_API_KEY));
 try {
-  // Uma chamada real com exemplo fictício. Não lê nem altera o progresso.
-  const feedback = await createTutor({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL })(
+  // Uma chamada real, com até uma repetição em erro temporário. Não altera progresso.
+  const feedback = await createTutor({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL,
+    fetchImpl: async (...args) => {
+      const response = await fetch(...args);
+      console.log('Gemini HTTP:', response.status);
+      return response;
+    },
+  })(
     'Explique a alimentação dos gatos para iniciantes em três frases curtas.',
   );
   console.log('Gemini respondeu:', JSON.stringify(feedback));

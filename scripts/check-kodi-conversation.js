@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createTutor } from '../backend/src/tutor.js';
 
-// Diagnóstico manual: quatro chamadas reais, sem tocar no banco da apresentação.
+// Diagnóstico manual: quatro chamadas reais (até oito com repetição), sem alterar o banco.
 const envPath = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envPath)) loadEnvFile(envPath);
 const tutor = createTutor({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL });

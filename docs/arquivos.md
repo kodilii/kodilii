@@ -69,12 +69,12 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `scripts/dev.js` | Inicia frontend e backend juntos e encerra os dois quando o processo é interrompido. |
-| `scripts/check-gemini.js` | Faz uma chamada real com exemplo fictício para diagnosticar a configuração, sem imprimir a chave. Consome uma chamada da cota. |
+| `scripts/check-gemini.js` | Diagnostica configuração com exemplo fictício e imprime apenas status HTTP e feedback, nunca a chave. Consome uma chamada real, no máximo duas em falha temporária. |
 | `docs/backend.md` | Contrato da API, persistência, migrações, configuração Gemini, limites, ajuda gradual e backup. |
 | `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
 | `docs/apresentacao.md` | Preparação, roteiro de demonstração e tratamento de falhas durante a apresentação acadêmica. |
-| `scripts/check-kodi-conversation.js` | Diagnóstico manual com quatro chamadas Gemini para verificar histórico, esclarecimento de dúvida e rubrica; não altera o banco. |
+| `scripts/check-kodi-conversation.js` | Diagnóstico manual com quatro chamadas Gemini (até oito com repetições) para verificar histórico, esclarecimento de dúvida e rubrica; não altera o banco. |
 
 ## O que não é publicado
 
