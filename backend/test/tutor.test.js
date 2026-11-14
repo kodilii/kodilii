@@ -6,6 +6,53 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { lessonContent } from '../src/lessonContent.js';
+
+test('migra SQLite v3 sem perder dados e persiste investigação ao reiniciar', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'kodilii-v4-'));
+  const path = join(directory, 'test.sqlite');
+  let store;
+  try {
+    store = createStore(path);
+    store.createVisitor('demo', [1, 2, 3, 4]);
+    store.completeMission('demo');
+    store.recordDifficulty('demo', 'tentativa');
+    store.close(); store = null;
+    const old = new DatabaseSync(path);
+    try {
+      old.exec(`BEGIN;
+        ALTER TABLE completions RENAME TO completions_new;
+        CREATE TABLE completions (
+          visitor TEXT NOT NULL REFERENCES visitors(token_hash) ON DELETE CASCADE,
+          lesson_id INTEGER NOT NULL CHECK(lesson_id BETWEEN 1 AND 4),
+          xp INTEGER NOT NULL CHECK(xp >= 0),
+          source TEXT NOT NULL CHECK(source IN ('lesson', 'legacy')),
+          completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY(visitor, lesson_id)
+        ) STRICT;
+        INSERT INTO completions SELECT * FROM completions_new;
+        DROP TABLE completions_new;
+        PRAGMA user_version=3;
+        COMMIT;`);
+    } finally { old.close(); }
+    store = createStore(path);
+    assert.deepEqual(store.progress('demo'), { completed: [1, 2, 3, 4, 5], xp: 160 });
+    assert.equal(store.tutorGuidance('demo').failures, 1);
+    store.answer('demo', 6, 0, lessonContent[6].questions[0].correct);
+    store.close(); store = null;
+    store = createStore(path);
+    assert.equal(store.lesson('demo', 6).resumeIndex, 1);
+    for (let i = 1; i < 3; i++) store.answer('demo', 6, i, lessonContent[6].questions[i].correct);
+    assert.equal(store.complete('demo', 6).awardedXp, 40);
+    store.close(); store = null;
+    store = createStore(path);
+    assert.equal(store.progress('demo').xp, 200);
+    assert.equal(store.complete('demo', 6).awardedXp, 0);
+  } finally {
+    store?.close();
+    if (resolve(directory).startsWith(resolve(tmpdir()) + '\\') || resolve(directory).startsWith(resolve(tmpdir()) + '/')) rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('cliente Gemini trata erros, bloqueios e JSON inválido sem expor chave', async () => {
   const sample = { emTema: true, assunto: true, publico: false, formato: true, comentario: 'Quem vai ler?' };

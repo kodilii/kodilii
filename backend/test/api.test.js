@@ -93,6 +93,38 @@ async function solve(client, id) {
   }
 }
 
+test('investigação exige missão de prompts, oculta gabaritos e concede 40 XP uma vez sem chamar IA', async () => {
+  let tutorCalls = 0;
+  const app = await start(undefined, { tutor: async () => {
+    tutorCalls++;
+    return { emTema: true, assunto: true, publico: true, formato: true, comentario: 'Pedido completo.' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await client.call('/lessons/6')).status, 409);
+    assert.equal((await client.call('/lessons/6/complete', {})).status, 409);
+    assert.equal((await client.call('/lessons/6/answers', { questionIndex: 0, optionIndex: 1 })).status, 409);
+    await client.call('/missions/prompt', { prompt: 'Explique gatos para iniciantes em três frases.', action: 'evaluate' });
+    const lesson = await client.call('/lessons/6');
+    assert.equal(lesson.status, 200);
+    for (const question of lesson.body.questions) {
+      assert.deepEqual(Object.keys(question).sort(), ['context', 'options', 'title']);
+      assert.ok(question.context.length > 0);
+    }
+    assert.equal((await client.call('/lessons/6/complete', {})).status, 409);
+    assert.equal((await client.call('/lessons/6/answers', { questionIndex: 0, optionIndex: 0 })).body.correct, false);
+    await client.call('/lessons/6/answers', { questionIndex: 0, optionIndex: 1 });
+    assert.equal((await client.call('/lessons/6')).body.resumeIndex, 1);
+    await solve(client, 6);
+    const results = await Promise.all([client.call('/lessons/6/complete', { xp: 999 }), client.call('/lessons/6/complete', {})]);
+    assert.equal(results.reduce((sum, result) => sum + result.body.awardedXp, 0), 40);
+    assert.deepEqual(results[0].body.progress, { completed: [1, 2, 3, 4, 5, 6], xp: 200 });
+    assert.equal(tutorCalls, 1);
+    assert.equal((await app.client().call('/session', { legacyCompleted: [6] })).status, 400);
+  } finally { await app.close(); }
+});
+
 test('conversa usa histórico, não concede XP e avaliação explícita conclui sem duplicação', async t => {
   let now = Date.now();
   t.mock.method(Date, 'now', () => now);
