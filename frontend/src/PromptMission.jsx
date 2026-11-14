@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Circle, Send, Sparkles } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 
-const criteria = [['assunto', 'Assunto'], ['publico', 'Público'], ['formato', 'Formato']];
-const greeting = { role: 'assistant', text: 'Oi! Vamos transformar “Me explique animais” em um pedido mais claro? Qual animal desperta sua curiosidade? Você pode tentar escrever ou me contar sua dúvida.' };
+const criteria = [['assunto', 'Sobre o quê?'], ['publico', 'Para quem?'], ['formato', 'Como responder?']];
+const greeting = { role: 'assistant', text: 'Oi! Vou ajudar você a escrever uma pergunta mais clara para a IA, uma escolha de cada vez. Sobre qual animal você quer perguntar?' };
 
 export default function PromptMission({ onExit, onEvaluate, history = [], initialResult = null }) {
   const [prompt, setPrompt] = useState('');
@@ -51,7 +51,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
         <span className="chat-unit">UNIDADE 2</span>
       </header>
       <div className="chat-mission-brief">
-        <div><span className="question-kicker">NOSSA MISSÃO</span><h2>Um pedido mais claro</h2><p>Melhore: “Me explique animais.”</p></div>
+        <div><span className="question-kicker">NOSSA MISSÃO</span><h2>Um pedido mais claro</h2><p>Vamos aprender a fazer uma pergunta para a IA.</p></div>
         <ul className="chat-criteria" aria-label={result?.action === 'evaluate' ? 'Critérios do pedido avaliado' : 'Ideias exploradas na conversa'}>
           {criteria.map(([key, label]) => {
             const done = result?.feedback.emTema && result.feedback[key];
@@ -79,7 +79,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
               placeholder="Escreva sua tentativa ou pergunte ao Kodi…" />
             <button type="submit" value="chat" className="chat-send" disabled={busy || prompt.trim().length < 2} aria-label="Conversar com o Kodi"><Send size={21} /></button>
           </div>
-          <div className="chat-evaluate-row"><span>Converse para explorar. Quando escrever seu pedido completo:</span><button type="submit" value="evaluate" disabled={busy || prompt.trim().length < 2}>Avaliar meu prompt <Check size={16} /></button></div>
+          <div className="chat-evaluate-row"><span>Use a seta para conversar. Escreveu seu pedido completo?</span><button type="submit" value="evaluate" disabled={busy || prompt.trim().length < 2}>Avaliar meu pedido <Check size={16} /></button></div>
           <div className="chat-input-help" id="chat-input-help"><span>Enter envia · Shift + Enter pula linha · Sem dados pessoais</span><span>{prompt.length}/600</span></div>
         </form>}
         <p className="chat-footer-note">Kodi dá pistas. A descoberta é sua.</p>
