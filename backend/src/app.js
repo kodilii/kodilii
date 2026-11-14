@@ -81,7 +81,8 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         store.reserveTutor(visitor);
         chat.pending = true;
         let feedback;
-        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action })); }
+        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action,
+          onRetry: () => store.reserveTutor(visitor, { retry: true }) })); }
         finally { chat.pending = false; }
         const passed = action === 'evaluate' && feedback.emTema && feedback.assunto && feedback.publico && feedback.formato;
         if (action === 'evaluate' && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));

@@ -119,14 +119,14 @@ export function createStore(path, now = Date.now) {
     missionAvailable(visitor) {
       if (!progress(visitor).completed.includes(4)) fail(409, 'Conclua as quatro descobertas da unidade 1 primeiro.');
     },
-    reserveTutor(visitor) {
+    reserveTutor(visitor, { retry = false } = {}) {
       transaction(() => {
         const now = Date.now();
         db.prepare('DELETE FROM tutor_usage WHERE requested_at < ?').run(now - 86400000);
         if (db.prepare('SELECT COUNT(*) AS n FROM tutor_usage').get().n >= 20 ||
             db.prepare('SELECT COUNT(*) AS n FROM tutor_usage WHERE requested_at > ?').get(now - 60000).n >= 5)
           fail(429, 'Limite local de demonstração atingido. Aguarde antes de tentar novamente.');
-        if (db.prepare('SELECT 1 FROM tutor_usage WHERE visitor = ? AND requested_at > ?').get(visitor, now - 10000))
+        if (!retry && db.prepare('SELECT 1 FROM tutor_usage WHERE visitor = ? AND requested_at > ?').get(visitor, now - 10000))
           fail(429, 'Espere 10 segundos entre as tentativas com o Kodi.');
         db.prepare('INSERT INTO tutor_usage(visitor, requested_at) VALUES (?, ?)').run(visitor, now);
       });
