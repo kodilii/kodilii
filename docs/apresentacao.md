@@ -18,7 +18,8 @@ O projeto é uma demonstração acadêmica operada por adultos com cenários fic
 5. Mostre que conversar não concede XP. O envio e a tecla Enter servem para explorar ideias; o botão “Avaliar meu prompt” é a tentativa explícita.
 6. Escreva uma tentativa incompleta, como “Um gato”, e clique em avaliar. Ela deve receber orientação, sem concluir.
 7. Formule seu próprio pedido com assunto, leitor e formato; avalie. A conclusão concede 40 XP, totalizando 160.
-8. Volte à trilha para mostrar o progresso. Revisar a missão não duplica XP.
+8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. Investigue a afirmação suspeita, escolha como verificar a pesquisa citada e decida como tratar a informação ainda não confirmada.
+9. A investigação acrescenta 40 XP e encerra as seis etapas com 200 XP. Revisões não duplicam XP. Explique que essa segunda atividade da unidade 2 usa cenários preparados e não consome chamadas Gemini.
 
 ## Explicar a implementação
 

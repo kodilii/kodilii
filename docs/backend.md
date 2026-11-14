@@ -31,7 +31,7 @@ POST exige application/json, rejeita origens externas não autorizadas e limita 
 | POST /api/lessons/:id/answers | { questionIndex: 0, optionIndex: 1 } | { correct, message } |
 | POST /api/lessons/:id/complete | {} | { progress, awardedXp } |
 
-Índices de perguntas e alternativas começam em zero. Lições vão de 1 a 4.
+Índices de perguntas e alternativas começam em zero. Lições objetivas usam IDs 1 a 4 e 6. O ID 5 é a missão de prompts, acessível por `/api/missions/prompt`. A lição 6 exige a conclusão dessa missão. Suas questões incluem `context`, um cenário público para investigar, além de título e alternativas; os gabaritos permanecem no servidor.
 Erros retornam { error: mensagem }: 400 entrada inválida, 401 sessão ausente, 403 origem, 404 rota, 409 pré-requisito, 413 tamanho, 415 formato, 500 erro interno.
 
 Cada pergunta exige acerto na anterior. Cada lição exige conclusão da anterior.
@@ -80,7 +80,11 @@ Conversar nunca concede XP, mesmo que a IA devolva todos os indicadores verdadei
 
 Configure `GEMINI_API_KEY` no `.env` da raiz. `GEMINI_MODEL` é opcional, padrão `gemini-3.1-flash-lite`. A chave vai apenas no cabeçalho da chamada entre backend e Google, nunca no frontend. Reinicie o servidor depois de editar o `.env`.
 
-O SQLite migra automaticamente até a versão 3, preservando as tabelas anteriores. A versão 2 acrescentou `mission_completions` (recompensa única por visitante) e `tutor_usage` (horários e hash da sessão); a versão 3 acrescentou os contadores de dificuldade descritos abaixo. Não salva prompts nem respostas da IA. Esses textos são enviados ao Google para processamento.
+O SQLite migra automaticamente até a versão 4, preservando o progresso anterior. A versão 2 acrescentou `mission_completions` (recompensa única por visitante) e `tutor_usage` (horários e hash da sessão); a versão 3 acrescentou os contadores de dificuldade descritos abaixo. A versão 4 recria `completions` em transação para permitir a lição objetiva 6, copiando registros, XP, origem e datas antes de substituir a tabela. Não salva prompts nem respostas da IA. Esses textos são enviados ao Google para processamento.
+
+A nova atividade “Confira antes de confiar” usa um cenário fictício e correção determinística. Exige três acertos em sequência, oferece dicas após erros e retoma a primeira pergunta pendente. Concede 40 XP uma única vez; o total das seis etapas é 200 XP. Não faz chamadas ao Gemini.
+
+Ao testar esta branch com um banco existente, faça antes o backup descrito acima. A migração ocorre na inicialização; versões anteriores do servidor recusam bancos v4. Para voltar ao código antigo, use o backup correspondente ou um banco separado via `DB_PATH`; não há downgrade automático.
 
 Limites locais: 20 solicitações por janela móvel de 24 horas para toda a instalação, 5 por minuto e intervalo de 10 segundos por sessão. Tentativas com falha também contam. Os limites reais do Google podem ser menores. Não há retries automáticos, ativação de cobrança ou troca automática para outro provedor. Timeout do Gemini: 20 segundos; frontend: 30 segundos. A aplicação não consegue garantir gratuidade se o proprietário habilitar cobrança no projeto Google.
 

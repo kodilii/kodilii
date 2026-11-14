@@ -1,6 +1,6 @@
 # Kodilii
 
-Plataforma acadêmica de alfabetização em IA com o tutor Kodi, quatro lições e acesso sem login.
+Plataforma acadêmica de alfabetização em IA com o tutor Kodi, quatro lições básicas, uma missão de prompts, uma investigação de respostas e acesso sem login.
 
 ## Executar
 
@@ -27,6 +27,8 @@ npm --prefix frontend run dev
 ## Funcionalidades desta etapa
 
 - Quatro lições, três perguntas cada, correção e dicas no servidor.
+- Na unidade 2, após a missão com Kodi, a atividade “Confira antes de confiar” ensina a investigar afirmações e fontes em três perguntas, sem consumir Gemini.
+- A investigação concede 40 XP uma única vez; a jornada completa totaliza 200 XP (120 + 40 + 40).
 - Recompensas de 20, 30, 30 e 40 XP. Repetições não duplicam pontos.
 - Desbloqueio sequencial e retomada na primeira questão ainda não acertada.
 - Progresso salvo em `backend/data/kodilii.sqlite`, criado automaticamente.

@@ -10,7 +10,7 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 | `package.json` | Comandos conjuntos de desenvolvimento, testes e build; requisito de versão do Node. |
 | `README.md` | Instruções de instalação, execução, funcionalidades e organização geral. |
 | `shared/package.json` | Define o catálogo compartilhado como módulo JavaScript ESM. |
-| `shared/catalog.js` | IDs, nomes e XP públicos das quatro lições e da missão de prompts; não contém gabaritos. |
+| `shared/catalog.js` | IDs, nomes e XP públicos das quatro lições básicas, da missão de prompts e da investigação de respostas; não contém gabaritos. |
 
 ## Frontend
 
@@ -23,7 +23,7 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 | `frontend/src/main.jsx` | Monta o React em StrictMode e carrega o CSS global. |
 | `frontend/src/App.jsx` | Tela inicial, sidebar, trilha horizontal, unidade 2, navegação e estado do progresso recebido da API. |
 | `frontend/src/styles.css` | Tema escuro roxo/amarelo, tipografia, responsividade e estilos de trilha, exercícios e chat. |
-| `frontend/src/Lesson.jsx` | Introdução, perguntas, seleção, feedback, novas tentativas e conclusão das lições objetivas. |
+| `frontend/src/Lesson.jsx` | Introdução, cenários de investigação, perguntas, seleção, feedback, novas tentativas e conclusão das lições objetivas. |
 | `frontend/src/PromptMission.jsx` | Chat com Kodi: histórico recente, missão, critérios, envio, estados de espera/erro e conclusão. |
 | `frontend/src/api.js` | Requisições com cookie, timeout, mensagens de erro e migração do progresso local para a sessão. |
 | `frontend/src/progress.js` | Normalização do progresso antigo e cálculo de estado das lições; a API é a autoridade do progresso atual. |
@@ -57,7 +57,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `backend/.env.example` | Exemplo sem segredo: chave vazia, modelo Gemini, porta, host, origem e cookie. O `.env` real fica na raiz. |
 | `backend/src/server.js` | Carrega o `.env` da raiz, configura o tutor e o banco, abre a porta HTTP e trata encerramento. |
 | `backend/src/app.js` | Rotas HTTP, sessão anônima, validação de pedidos, histórico em memória e ligação entre tutor e progresso. |
-| `backend/src/store.js` | Esquema e migrações SQLite, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
+| `backend/src/store.js` | Esquema e migrações SQLite até v4, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
 | `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
 | `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
 | `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
