@@ -93,6 +93,69 @@ async function solve(client, id) {
   }
 }
 
+test('conversa usa histórico, não concede XP e avaliação explícita conclui sem duplicação', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const contexts = [];
+  const app = await start(undefined, { tutor: async (prompt, context) => {
+    contexts.push({ ...context, history: [...context.history] });
+    return { emTema: true, assunto: true, publico: true, formato: true, comentario: 'Podemos reunir essas ideias no seu pedido.' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await client.call('/missions/prompt', { prompt: 'um gato', action: 'inventada' })).status, 400);
+    assert.equal(contexts.length, 0);
+    const chat = await client.call('/missions/prompt', { prompt: 'um gato', action: 'chat' });
+    assert.equal(chat.body.passed, false);
+    assert.equal(chat.body.awardedXp, 0);
+    assert.equal(chat.body.progress.xp, 120);
+    assert.equal(contexts[0].action, 'chat');
+    const resumed = await client.call('/missions/prompt');
+    assert.equal(resumed.body.lastResult.action, 'chat');
+    assert.equal(resumed.body.lastResult.feedback.assunto, true);
+    assert.equal(resumed.body.history.length, 2);
+    const other = app.client();
+    await other.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.deepEqual((await other.call('/missions/prompt')).body.history, []);
+    now += 11000;
+    const evaluation = await client.call('/missions/prompt', { prompt: 'Explique gatos para iniciantes em três frases.', action: 'evaluate' });
+    assert.equal(contexts[1].action, 'evaluate');
+    assert.equal(contexts[1].history[0].text, 'um gato');
+    assert.equal(contexts[1].failures, 0);
+    assert.equal(evaluation.body.awardedXp, 40);
+    const completed = await client.call('/missions/prompt');
+    assert.equal(completed.body.lastResult.passed, true);
+    assert.equal(completed.body.lastResult.awardedXp, 0);
+    now += 11000;
+    assert.equal((await client.call('/missions/prompt', { prompt: 'Explique gatos para iniciantes em três frases.', action: 'evaluate' })).body.awardedXp, 0);
+    now += 1800001;
+    const expired = await client.call('/missions/prompt');
+    assert.deepEqual(expired.body.history, []);
+    assert.equal(expired.body.lastResult, null);
+    assert.equal((await client.call('/progress')).body.xp, 160);
+  } finally { await app.close(); }
+});
+
+test('falha do tutor não grava mensagem nem impede nova tentativa após intervalo', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  const app = await start(undefined, { tutor: async () => {
+    if (++calls === 1) throw Object.assign(new Error('Indisponível'), { status: 503 });
+    return { emTema: true, assunto: true, publico: false, formato: false, comentario: 'Quem vai ler?' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await client.call('/missions/prompt', { prompt: 'um gato', action: 'chat' })).status, 503);
+    assert.deepEqual((await client.call('/missions/prompt')).body.history, []);
+    now += 11000;
+    assert.equal((await client.call('/missions/prompt', { prompt: 'um gato', action: 'chat' })).status, 200);
+    assert.equal((await client.call('/missions/prompt')).body.history.length, 2);
+  } finally { await app.close(); }
+});
+
 test('sessões isoladas, cookies protegidos e conteúdo sem gabaritos', async () => {
   const app = await start();
   try {
