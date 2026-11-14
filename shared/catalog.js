@@ -5,4 +5,5 @@ export const catalog = {
   3: { id: 3, title: 'A IA pode errar?', xp: 30 },
   4: { id: 4, title: 'Use a IA com segurança', xp: 40 },
   5: { id: 5, title: 'Um pedido mais claro', xp: 40, type: 'prompt' },
+  6: { id: 6, title: 'Confira antes de confiar', xp: 40 },
 };
