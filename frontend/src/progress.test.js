@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { completeLesson, lessonStatus, readProgress, totalXp } from './progress.js';
 
+test('investigação só aparece disponível após a missão com Kodi e totaliza 200 XP', () => {
+  assert.equal(lessonStatus({ completed: [1, 2, 3, 4] }, 6), 'locked');
+  assert.equal(lessonStatus({ completed: [1, 2, 3, 4, 5] }, 6), 'current');
+  assert.equal(lessonStatus({ completed: [1, 2, 3, 4, 5, 6] }, 6), 'complete');
+  assert.equal(totalXp({ completed: [1, 2, 3, 4, 5, 6] }), 200);
+});
+
 test('segunda lição exige a primeira e soma 30 XP apenas uma vez', () => {
   assert.deepEqual(completeLesson({ completed: [] }, 2), { completed: [] });
   let progress = completeLesson(completeLesson({ completed: [] }, 1), 2);

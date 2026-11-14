@@ -66,6 +66,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
         </>}
         {stage === 'questions' && <>
           <div className="question-kicker">DESCOBERTA {index + 1} DE {questions.length}</div>
+          {question.context && <aside className="lesson-evidence" aria-label="Situação para investigar"><span>CENÁRIO DA ATIVIDADE</span><p>{question.context}</p></aside>}
           <h1 tabIndex={-1} ref={titleRef}>{question.title}</h1>
           <fieldset className="lesson-options" disabled={busy || feedback !== null}>
             <legend>Escolha uma resposta</legend>
@@ -88,12 +89,12 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
         </>}
         {stage === 'finished' && <>
           <Trophy className="lesson-trophy" size={64} aria-hidden="true" />
-          <h1 ref={titleRef} tabIndex={-1}>{lesson.nextTitle ? 'Você fez uma nova descoberta!' : 'Você concluiu sua primeira trilha!'}</h1>
+          <h1 ref={titleRef} tabIndex={-1}>{lesson.id === 4 ? 'Você concluiu sua primeira trilha!' : lesson.id === 6 ? 'Investigação concluída!' : 'Você fez uma nova descoberta!'}</h1>
           <p>{result.awardedXp === 0
             ? `Revisão concluída! Os ${lesson.xp} XP desta lição já estão no seu progresso.`
             : lesson.nextTitle
               ? `+${lesson.xp} XP! Você concluiu a lição e liberou “${lesson.nextTitle}”.`
-              : `+${result.awardedXp} XP! Você completou as quatro lições e conquistou ${result.progress.xp} XP na trilha!`}</p>
+              : `+${result.awardedXp} XP! Você concluiu esta etapa e agora tem ${result.progress.xp} XP na jornada!`}</p>
           <p>{lesson.summary}</p>
           <button className="start-button" onClick={onExit}>Voltar à trilha</button>
         </>}

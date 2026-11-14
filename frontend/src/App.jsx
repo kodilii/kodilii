@@ -33,6 +33,7 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
   const completed = progress.completed.filter(id => id <= 4).length;
   const journeyLessons = lessons.filter(lesson => lesson.id <= 4).map((lesson) => ({ ...lesson, status: lessonStatus(progress, lesson.id) }));
   const missionStatus = lessonStatus(progress, 5);
+  const verificationStatus = lessonStatus(progress, 6);
 
   return (
     <main className="journey-screen">
@@ -102,6 +103,14 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
             {missionStatus === 'locked' ? <LockKeyhole size={20} /> : <Sparkles size={20} />}
             {missionStatus === 'locked' ? 'Em breve na sua jornada' : missionStatus === 'complete' ? 'Revisar missão' : 'Criar com o Kodi'}
           </button>
+          <div className="mission-next-step">
+            <h3>2. Confira antes de confiar</h3>
+            <p>{verificationStatus === 'locked' ? 'Depois de concluir seu prompt, investigue uma resposta de IA.' : 'Encontre uma afirmação suspeita, confira a fonte e decida como usar a informação.'}</p>
+            <button className="start-button" disabled={busy || verificationStatus === 'locked'} onClick={() => onStartLesson(6)}>
+              {verificationStatus === 'locked' ? <LockKeyhole size={20} /> : verificationStatus === 'complete' ? <Check size={20} /> : <Sparkles size={20} />}
+              {verificationStatus === 'locked' ? 'Conclua a missão com o Kodi' : verificationStatus === 'complete' ? 'Revisar investigação' : 'Investigar resposta'}
+            </button>
+          </div>
         </section>
         <footer className="journey-finish" id="journey-goal">
           <Trophy size={30} aria-hidden="true" />
