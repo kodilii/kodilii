@@ -73,6 +73,8 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `docs/backend.md` | Contrato da API, persistência, migrações, configuração Gemini, limites, ajuda gradual e backup. |
 | `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
+| `docs/apresentacao.md` | Preparação, roteiro de demonstração e tratamento de falhas durante a apresentação acadêmica. |
+| `scripts/check-kodi-conversation.js` | Diagnóstico manual com quatro chamadas Gemini para verificar histórico, esclarecimento de dúvida e rubrica; não altera o banco. |
 
 ## O que não é publicado
 

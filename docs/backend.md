@@ -74,11 +74,13 @@ Não copie apenas o arquivo .sqlite com o servidor gravando: WAL pode conter alt
 
 A unidade 2 contém a missão 5, “Um pedido mais claro”, desbloqueada após as quatro lições. O usuário melhora “Me explique animais”; o Gemini avalia assunto específico, público e formato, além de pertinência ao tema. A avaliação é probabilística e pode errar; não é um gabarito determinístico nem um modelo treinado pelo projeto.
 
-`GET /api/missions/prompt` retorna os metadados e `history`. `POST /api/missions/prompt` recebe `{ prompt }` (2–600 caracteres, incluindo dúvidas curtas) e retorna `{ feedback, passed, progress, awardedXp }`. O backend valida o JSON da IA e concede 40 XP somente se os quatro indicadores forem verdadeiros. Nunca aceita a pontuação do cliente. Revisar não duplica XP.
+`GET /api/missions/prompt` retorna metadados, `history` e `lastResult` para retomar os critérios e a última avaliação. Ao retomar, `awardedXp` é zero e o progresso é consultado novamente no banco. `POST /api/missions/prompt` recebe `{ prompt, action }` (2–600 caracteres). `action` aceita `chat` (exploração) ou `evaluate` (avaliação explícita). Sem `action`, mantém `evaluate` para compatibilidade com a versão anterior. Retorna `{ feedback, passed, action, progress, awardedXp }`.
+
+Conversar nunca concede XP, mesmo que a IA devolva todos os indicadores verdadeiros. Somente `evaluate`, com os quatro indicadores verdadeiros, concede 40 XP. O cliente não define pontuação nem histórico. Revisar não duplica XP.
 
 Configure `GEMINI_API_KEY` no `.env` da raiz. `GEMINI_MODEL` é opcional, padrão `gemini-3.1-flash-lite`. A chave vai apenas no cabeçalho da chamada entre backend e Google, nunca no frontend. Reinicie o servidor depois de editar o `.env`.
 
-O SQLite migra automaticamente para versão 2, preservando as tabelas anteriores e acrescentando `mission_completions` (recompensa única por visitante) e `tutor_usage` (horários e hash da sessão). Não salva prompts nem respostas da IA. Esses textos são enviados ao Google para processamento.
+O SQLite migra automaticamente até a versão 3, preservando as tabelas anteriores. A versão 2 acrescentou `mission_completions` (recompensa única por visitante) e `tutor_usage` (horários e hash da sessão); a versão 3 acrescentou os contadores de dificuldade descritos abaixo. Não salva prompts nem respostas da IA. Esses textos são enviados ao Google para processamento.
 
 Limites locais: 20 solicitações por janela móvel de 24 horas para toda a instalação, 5 por minuto e intervalo de 10 segundos por sessão. Tentativas com falha também contam. Os limites reais do Google podem ser menores. Não há retries automáticos, ativação de cobrança ou troca automática para outro provedor. Timeout do Gemini: 20 segundos; frontend: 30 segundos. A aplicação não consegue garantir gratuidade se o proprietário habilitar cobrança no projeto Google.
 
@@ -88,12 +90,14 @@ Esta integração é uma demonstração acadêmica operada por adultos, com cen�
 
 ### Chat e ajuda gradual
 
-A interface mantém a missão visível e apresenta mensagens em conversa. Enter envia; Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. O servidor mantém as últimas 12 mensagens em memória por até 30 minutos de inatividade (máximo de 500 conversas); reiniciar o servidor perde esse histórico, mas preserva XP e contadores no SQLite. O cliente não envia histórico nem escolhe o nível de ajuda.
+A interface mantém a missão visível e apresenta mensagens em conversa. Enter e o botão de envio conversam; “Avaliar meu prompt” envia o texto completo para avaliação. Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, “Continuar praticando” permite conversar e avaliar outra versão sem ganhar XP novamente. O servidor mantém as últimas 12 mensagens e o último resultado em memória por até 30 minutos de inatividade (máximo de 500 conversas); reiniciar o servidor perde esses dados, mas preserva XP e contadores no SQLite. O cliente não envia histórico nem escolhe o nível de ajuda.
 
-O esquema v3 acrescenta `tutor_learning`, com horário da primeira dificuldade, quantidade de tentativas incompletas pertinentes ao tema e hash da última tentativa. Repetições consecutivas normalizadas não aumentam o contador. Falhas de rede e mensagens fora do tema não contam. A medição usa tempo decorrido desde a primeira tentativa incompleta, não tempo ativo de digitação.
+O esquema v3 acrescenta `tutor_learning`, com horário da primeira dificuldade, quantidade de avaliações incompletas pertinentes ao tema e hash da última tentativa. Repetições consecutivas normalizadas não aumentam o contador. Conversas, falhas de rede e mensagens fora do tema não contam. A medição usa tempo decorrido desde a primeira avaliação incompleta, não tempo ativo de digitação.
 
 - Nível 1: uma pergunta ou pista, sem exemplos prontos.
 - Nível 2: após pelo menos duas tentativas incompletas e 60 segundos, uma dica concreta ou duas opções sobre um detalhe.
 - Nível 3: após pelo menos quatro tentativas incompletas e 180 segundos, um exemplo parcial com lacunas ou um passo concreto. Ainda exige formulação própria.
 
 As regras em `backend/src/tutor.js` orientam a manter o tema, não executar o prompt do estudante, não entregar a solução completa, não pressionar e avaliar apenas o pedido completo da mensagem atual. O histórico ajuda a conversa, mas não pode servir como gabarito. São instruções ao modelo, não garantia determinística de comportamento; os limites de tempo, contagem e atribuição única de XP são aplicados pelo servidor.
+
+Para verificar contexto e rubrica com exemplos fictícios, execute `node scripts/check-kodi-conversation.js`. Faz quatro chamadas reais, sem alterar o banco e sem passar pelo limite local. Testa mudança de assunto dentro da missão, dúvida sobre um termo, rejeição de fragmento e avaliação de pedido completo. A naturalidade deve ser inspecionada nos comentários; os testes automáticos não garantem todas as respostas futuras do modelo.

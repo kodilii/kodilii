@@ -38,6 +38,8 @@ O cookie representa um navegador. Outro navegador, janela anônima ou remoção 
 
 ## Verificar
 
+O [roteiro de apresentação](docs/apresentacao.md) descreve como demonstrar a trilha e o tutor. No chat, use o envio para explorar ideias e **Avaliar meu prompt** para conferir sua versão completa. Conversar não concede XP; reabrir a missão recupera o último resultado enquanto o histórico estiver disponível.
+
 ```powershell
 npm test
 npm run build
