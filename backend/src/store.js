@@ -12,7 +12,7 @@ export function createStore(path, now = Date.now) {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   const version = db.prepare('PRAGMA user_version').get().user_version;
-  if (version > 3) { db.close(); throw new Error('Banco criado por uma versão mais recente.'); }
+  if (version > 4) { db.close(); throw new Error('Banco criado por uma versão mais recente.'); }
   if (version === 0) {
     db.exec(`
       BEGIN IMMEDIATE;
@@ -64,6 +64,23 @@ export function createStore(path, now = Date.now) {
       started_at INTEGER NOT NULL, failures INTEGER NOT NULL DEFAULT 0, last_hash TEXT
     ) STRICT;
     PRAGMA user_version = 3;
+    COMMIT;
+  `);
+
+  if (version < 4) db.exec(`
+    BEGIN IMMEDIATE;
+    CREATE TABLE completions_v4 (
+      visitor TEXT NOT NULL REFERENCES visitors(token_hash) ON DELETE CASCADE,
+      lesson_id INTEGER NOT NULL CHECK (lesson_id IN (1, 2, 3, 4, 6)),
+      xp INTEGER NOT NULL CHECK (xp >= 0),
+      source TEXT NOT NULL CHECK (source IN ('lesson', 'legacy')),
+      completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (visitor, lesson_id)
+    ) STRICT;
+    INSERT INTO completions_v4 SELECT visitor, lesson_id, xp, source, completed_at FROM completions;
+    DROP TABLE completions;
+    ALTER TABLE completions_v4 RENAME TO completions;
+    PRAGMA user_version = 4;
     COMMIT;
   `);
 
@@ -126,6 +143,7 @@ export function createStore(path, now = Date.now) {
         db.prepare('INSERT INTO visitors(token_hash) VALUES (?)').run(visitor);
         // Importação única: apenas sequência válida, sem aceitar XP enviado pelo cliente.
         for (const lesson of Object.values(lessonContent)) {
+          if (lesson.id > 4) continue;
           if (!legacy.includes(lesson.id)) break;
           db.prepare("INSERT INTO completions(visitor, lesson_id, xp, source) VALUES (?, ?, ?, 'legacy')")
             .run(visitor, lesson.id, lesson.xp);
@@ -140,7 +158,7 @@ export function createStore(path, now = Date.now) {
       while (rows.some(row => row.question_index === resumeIndex)) resumeIndex++;
       return {
         ...lesson,
-        questions: lesson.questions.map(({ title, options }) => ({ title, options })),
+        questions: lesson.questions.map(({ title, options, context }) => ({ title, options, ...(context ? { context } : {}) })),
         resumeIndex: completed ? 0 : Math.min(resumeIndex, lesson.questions.length - 1),
       };
     },

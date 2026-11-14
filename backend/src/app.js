@@ -91,7 +91,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         chat.lastResult = { feedback, passed, action, ...result };
         return send(200, chat.lastResult);
       }
-      const match = path.match(/^\/api\/lessons\/([1-4])(?:\/(answers|complete))?$/);
+      const match = path.match(/^\/api\/lessons\/([1-46])(?:\/(answers|complete))?$/);
       if (match) {
         const id = Number(match[1]);
         if (req.method === 'GET' && !match[2]) return send(200, store.lesson(visitor, id));

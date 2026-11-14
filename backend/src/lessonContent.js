@@ -1,5 +1,40 @@
 // Conteúdo e gabaritos usados exclusivamente pelo servidor.
 export const lessonContent = {
+  6: {
+    id: 6, title: 'Confira antes de confiar', xp: 40, nextTitle: null,
+    intro: [
+      'Você já praticou como fazer um pedido mais claro. Mas um bom prompt não garante uma resposta correta!',
+      'Agora você vai investigar uma resposta inventada para esta atividade. Primeiro, encontre a afirmação que merece ser conferida. Depois, escolha uma fonte e decida como usar a informação.',
+      'Não precisa saber tudo sobre o assunto: o desafio é perceber quando falta evidência.',
+    ],
+    summary: 'Antes de usar uma resposta, encontre a afirmação, confira uma fonte que realmente existe e deixe claro o que ainda não foi confirmado.',
+    questions: [
+      {
+        context: 'Resposta fictícia de IA: “Todos os gatos gostam de água. Isso foi comprovado pelo Instituto Mundial dos Gatos, em uma pesquisa que não precisa ser consultada.”',
+        title: 'Qual parte merece investigação antes de entrar no seu trabalho?',
+        options: ['A frase usa aspas, então deve estar certa.', 'A afirmação sobre todos os gatos e a pesquisa citada sem comprovação.', 'Só o tamanho da resposta, porque textos curtos são sempre errados.'],
+        correct: 1,
+        hint: 'Pense no que está sendo afirmado e na prova oferecida. Uma afirmação sobre “todos” pode ser aceita sem conferir?',
+        explanation: 'Você encontrou dois sinais para investigar: uma generalização sobre todos os gatos e uma pesquisa sem referência verificável. Isso pede conferência, não uma conclusão automática.',
+      },
+      {
+        context: 'Você quer conferir a pesquisa citada. A IA não forneceu autor, título nem um endereço onde ela possa ser encontrada.',
+        title: 'Qual próximo passo ajuda a verificar de verdade?',
+        options: ['Procurar a publicação original com ajuda do professor e comparar com materiais de instituições reconhecidas.', 'Pedir à mesma IA para repetir a resposta com mais certeza.', 'Usar o nome do instituto como prova, porque parece importante.'],
+        correct: 0,
+        hint: 'Uma referência precisa poder ser encontrada e consultada. Repetir uma resposta acrescenta alguma evidência?',
+        explanation: 'Conferir quem publicou, localizar a pesquisa e comparar fontes ajuda a avaliar a informação. Um nome convincente ou outra resposta da IA não basta como prova.',
+      },
+      {
+        context: 'Você não encontrou a pesquisa original e ainda não conseguiu confirmar a afirmação sobre todos os gatos.',
+        title: 'Como apresentar essa informação com responsabilidade?',
+        options: ['Inventar um título para a pesquisa e entregar o trabalho.', 'Copiar a frase porque ela pode estar certa.', 'Não tratar a frase como fato; explicar que ela não foi confirmada e continuar a investigação.'],
+        correct: 2,
+        hint: 'Não encontrar uma fonte prova que a frase é verdadeira? E prova que é falsa? O que você sabe com segurança neste momento?',
+        explanation: 'Você sabe que a informação ainda não foi confirmada. Ser transparente sobre essa dúvida é melhor do que inventar uma fonte ou apresentar uma certeza que você não tem.',
+      },
+    ],
+  },
   1: {
     id: 1, title: 'O que é IA?', xp: 20, nextTitle: 'Como uma IA aprende?',
     intro: [
