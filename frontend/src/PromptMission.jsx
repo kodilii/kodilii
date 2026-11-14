@@ -5,10 +5,10 @@ import kodi from '../assets/mascote-tablet.png';
 const criteria = [['assunto', 'Assunto'], ['publico', 'Público'], ['formato', 'Formato']];
 const greeting = { role: 'assistant', text: 'Oi! Vamos transformar “Me explique animais” em um pedido mais claro? Qual animal desperta sua curiosidade? Você pode tentar escrever ou me contar sua dúvida.' };
 
-export default function PromptMission({ onExit, onEvaluate, history = [] }) {
+export default function PromptMission({ onExit, onEvaluate, history = [], initialResult = null }) {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState(() => [greeting, ...history]);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(initialResult);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
@@ -23,12 +23,13 @@ export default function PromptMission({ onExit, onEvaluate, history = [] }) {
     event.preventDefault();
     if (pending.current || prompt.trim().length < 2 || result?.passed) return;
     const text = prompt.trim();
+    const action = event.nativeEvent.submitter?.value === 'evaluate' ? 'evaluate' : 'chat';
     pending.current = true;
     setBusy(true); setError('');
     setMessages(previous => [...previous, { role: 'user', text }]);
     setPrompt('');
     try {
-      const response = await onEvaluate(text);
+      const response = await onEvaluate(text, action);
       setResult(response);
       setMessages(previous => [...previous, { role: 'assistant', text: response.feedback.comentario }]);
     } catch (error) {
@@ -51,7 +52,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [] }) {
       </header>
       <div className="chat-mission-brief">
         <div><span className="question-kicker">NOSSA MISSÃO</span><h2>Um pedido mais claro</h2><p>Melhore: “Me explique animais.”</p></div>
-        <ul className="chat-criteria" aria-label="Critérios da última tentativa">
+        <ul className="chat-criteria" aria-label={result?.action === 'evaluate' ? 'Critérios do pedido avaliado' : 'Ideias exploradas na conversa'}>
           {criteria.map(([key, label]) => {
             const done = result?.feedback.emTema && result.feedback[key];
             return <li key={key} className={done ? 'is-done' : ''}>{done ? <Check size={15} /> : <Circle size={15} />}<span>{label}</span><span className="sr-only">{done ? ': atendido' : ': a explorar'}</span></li>;
@@ -69,15 +70,16 @@ export default function PromptMission({ onExit, onEvaluate, history = [] }) {
       </div>
       <footer className="chat-composer-area">
         {error && <p role="alert" className="connection-error">{error} Sua mensagem está abaixo para tentar novamente.</p>}
-        {result?.passed ? <button className="start-button chat-return" onClick={onExit}>Voltar à trilha <ArrowLeft size={18} /></button> : <form onSubmit={submit}>
+        {result?.passed ? <div className="chat-completion-actions"><button className="start-button chat-return" onClick={onExit}>Voltar à trilha <ArrowLeft size={18} /></button><button className="chat-practice" onClick={() => { setResult(previous => ({ ...previous, passed: false })); requestAnimationFrame(() => input.current?.focus()); }}>Continuar praticando</button></div> : <form onSubmit={submit}>
           <label className="sr-only" htmlFor="mission-prompt">Mensagem para o Kodi</label>
           <div className="chat-composer">
             <textarea ref={input} id="mission-prompt" value={prompt} minLength={2} maxLength={600} required rows={2}
               disabled={busy} aria-describedby="chat-input-help" onChange={event => { setPrompt(event.target.value); setError(''); }}
               onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form.requestSubmit(); } }}
               placeholder="Escreva sua tentativa ou pergunte ao Kodi…" />
-            <button type="submit" className="chat-send" disabled={busy || prompt.trim().length < 2} aria-label="Enviar mensagem"><Send size={21} /></button>
+            <button type="submit" value="chat" className="chat-send" disabled={busy || prompt.trim().length < 2} aria-label="Conversar com o Kodi"><Send size={21} /></button>
           </div>
+          <div className="chat-evaluate-row"><span>Converse para explorar. Quando escrever seu pedido completo:</span><button type="submit" value="evaluate" disabled={busy || prompt.trim().length < 2}>Avaliar meu prompt <Check size={16} /></button></div>
           <div className="chat-input-help" id="chat-input-help"><span>Enter envia · Shift + Enter pula linha · Sem dados pessoais</span><span>{prompt.length}/600</span></div>
         </form>}
         <p className="chat-footer-note">Kodi dá pistas. A descoberta é sua.</p>

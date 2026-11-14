@@ -163,8 +163,8 @@ function App() {
   }
 
   if (screen === 'welcome') return <Welcome onStart={enter} busy={busy} error={error} />;
-  if (screen === 'mission') return <PromptMission history={activeLesson.history} onExit={() => navigate('home')} onEvaluate={async prompt => {
-    const result = await request('/missions/prompt', { prompt }, 30000);
+  if (screen === 'mission') return <PromptMission history={activeLesson.history} initialResult={activeLesson.lastResult} onExit={() => navigate('home')} onEvaluate={async (prompt, action) => {
+    const result = await request('/missions/prompt', { prompt, action }, 30000);
     setProgress(result.progress);
     return result;
   }} />;
