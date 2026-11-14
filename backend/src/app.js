@@ -70,21 +70,26 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
       if (path === '/api/missions/prompt' && ['GET', 'POST'].includes(req.method)) {
         store.missionAvailable(visitor);
         const chat = conversation(visitor);
-        if (req.method === 'GET') return send(200, { ...catalog[5], history: chat.messages });
+        if (req.method === 'GET') return send(200, { ...catalog[5], history: chat.messages,
+          lastResult: chat.lastResult ? { ...chat.lastResult, awardedXp: 0, progress: store.progress(visitor) } : null });
         const input = await body(req);
         const prompt = validatePrompt(input.prompt);
+        // Mantém compatibilidade com clientes anteriores, que só enviavam tentativas.
+        const action = input.action ?? 'evaluate';
+        if (!['chat', 'evaluate'].includes(action)) fail(400, 'Escolha conversar ou avaliar o pedido.');
         if (chat.pending) fail(409, 'O Kodi ainda está respondendo. Aguarde um instante.');
         store.reserveTutor(visitor);
         chat.pending = true;
         let feedback;
-        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages })); }
+        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action })); }
         finally { chat.pending = false; }
-        const passed = feedback.emTema && feedback.assunto && feedback.publico && feedback.formato;
-        if (!passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
+        const passed = action === 'evaluate' && feedback.emTema && feedback.assunto && feedback.publico && feedback.formato;
+        if (action === 'evaluate' && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
         chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario });
         chat.messages = chat.messages.slice(-12);
         const result = passed ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };
-        return send(200, { feedback, passed, ...result });
+        chat.lastResult = { feedback, passed, action, ...result };
+        return send(200, chat.lastResult);
       }
       const match = path.match(/^\/api\/lessons\/([1-4])(?:\/(answers|complete))?$/);
       if (match) {
