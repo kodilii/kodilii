@@ -8,6 +8,69 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { lessonContent } from '../src/lessonContent.js';
 
+test('repete uma vez em falha temporária, preservando pedido e prazo total', async () => {
+  const feedback = { emTema: true, assunto: true, publico: false, formato: false, comentario: 'Quem vai ler?' };
+  for (const status of [500, 502, 503, 504]) {
+    const requests = [];
+    let reservations = 0;
+    const tutor = createTutor({ apiKey: 'test-secret', pause: async ms => assert.equal(ms, 800), fetchImpl: async (url, options) => {
+      requests.push({ url, options });
+      return requests.length === 1 ? new Response('não exibir conteúdo upstream', { status }) : Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(feedback) }] } }] });
+    } });
+    assert.deepEqual(await tutor('Um cachorro', { action: 'chat', onRetry: () => { reservations++; } }), feedback);
+    assert.equal(requests.length, 2);
+    assert.equal(reservations, 1);
+    assert.equal(requests[0].url, requests[1].url);
+    assert.equal(requests[0].options.body, requests[1].options.body);
+    assert.equal(requests[0].options.signal, requests[1].options.signal);
+  }
+});
+
+test('não repete erros permanentes ou cota; falha persistente informa código sem expor resposta', async () => {
+  for (const status of [400, 401, 403, 404, 429, 503]) {
+    let calls = 0;
+    const tutor = createTutor({ apiKey: 'test-secret', pause: async () => {}, fetchImpl: async () => {
+      calls++;
+      return new Response('test-secret', { status });
+    } });
+    await assert.rejects(tutor('Um cachorro'), error => {
+      assert.ok(!error.message.includes('test-secret'));
+      if (status === 503) assert.match(error.message, /HTTP 503/);
+      return true;
+    });
+    assert.equal(calls, status === 503 ? 2 : 1);
+  }
+});
+
+test('nova tentativa respeita reserva de cota e não começa após cancelar prazo', async () => {
+  let calls = 0;
+  const tutor = createTutor({ apiKey: 'test-secret', pause: async () => {}, fetchImpl: async () => {
+    calls++;
+    return new Response('', { status: 503 });
+  } });
+  await assert.rejects(tutor('Um cachorro', { onRetry: () => { throw Object.assign(new Error('Limite local'), { status: 429 }); } }), { status: 429 });
+  assert.equal(calls, 1);
+  calls = 0;
+  const timedOut = createTutor({ apiKey: 'test-secret', pause: async () => { throw new DOMException('Timeout', 'AbortError'); }, fetchImpl: async () => {
+    calls++;
+    return new Response('', { status: 503 });
+  } });
+  await assert.rejects(timedOut('Um cachorro'), { status: 503 });
+  assert.equal(calls, 1);
+});
+
+test('repetição interna conta na cota global e preserva intervalo para novo envio', () => {
+  const store = createStore(':memory:');
+  try {
+    store.createVisitor('demo', []);
+    store.reserveTutor('demo');
+    store.reserveTutor('demo', { retry: true });
+    assert.throws(() => store.reserveTutor('demo'), { status: 429 });
+    for (let i = 0; i < 3; i++) store.reserveTutor('demo', { retry: true });
+    assert.throws(() => store.reserveTutor('demo', { retry: true }), { status: 429 });
+  } finally { store.close(); }
+});
+
 test('migra SQLite v3 sem perder dados e persiste investigação ao reiniciar', () => {
   const directory = mkdtempSync(join(tmpdir(), 'kodilii-v4-'));
   const path = join(directory, 'test.sqlite');
