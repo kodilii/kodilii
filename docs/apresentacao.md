@@ -15,7 +15,7 @@ O projeto é uma demonstração acadêmica operada por adultos com cenários fic
 2. Abra uma lição. Mostre um erro e a dica; corrija e conclua. Explique que as questões objetivas usam gabaritos no backend, sem consumir Gemini.
 3. Após as quatro lições (120 XP), abra “Criar com o Kodi”. Se a apresentação for curta, conclua as lições antecipadamente no mesmo navegador.
 4. Converse: “Gosto do husky siberiano”. Depois mude: “Prefiro um gato. O que quer dizer público?”. Observe se o tutor acompanha a mudança e explica a dúvida sem escrever a solução.
-5. Mostre que conversar não concede XP. O envio e a tecla Enter servem para explorar ideias; o botão “Avaliar meu prompt” é a tentativa explícita.
+5. Mostre que conversar não concede XP. O envio e a tecla Enter servem para explorar ideias; o botão “Avaliar meu pedido” é a tentativa explícita.
 6. Escreva uma tentativa incompleta, como “Um gato”, e clique em avaliar. Ela deve receber orientação, sem concluir.
 7. Formule seu próprio pedido com assunto, leitor e formato; avalie. A conclusão concede 40 XP, totalizando 160.
 8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. Investigue a afirmação suspeita, escolha como verificar a pesquisa citada e decida como tratar a informação ainda não confirmada.

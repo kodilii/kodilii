@@ -60,6 +60,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `backend/src/store.js` | Esquema e migrações SQLite até v4, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
 | `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
 | `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
+| `backend/src/tutorInstructions.js` | Instruções pedagógicas revisáveis: linguagem simples, exemplos de tom, uma decisão por mensagem, modos de conversa/avaliação e limites de ajuda. |
 | `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
 | `backend/test/tutor.test.js` | Testa cliente Gemini com respostas simuladas, erros, migrações, recompensa única e progressão de ajuda. |
 | `backend/test/content.test.js` | Valida a estrutura das questões e dos gabaritos; separado dos testes do frontend. |
