@@ -84,6 +84,8 @@ O banco permanece na versão 4, preservando conclusões anteriores. A versão 2 
 
 “Confira antes de confiar” exige a missão 5 e usa três questões preparadas no servidor. Concede 40 XP uma vez, totalizando 200 XP nas seis etapas, sem chamadas ao Gemini.
 
+Ao concluir a missão, a sessão mantém uma cópia das últimas três contribuições que o tutor reconheceu como pertinentes e relacionadas ao assunto. `GET /api/lessons/6` usa esses trechos somente na abertura da atividade, sem alterar gabaritos ou o conteúdo global. Eles expiram junto da conversa e não são gravados no SQLite. Sem esses trechos, a atividade identifica explicitamente um exemplo novo. Não há nova chamada ao provedor para essa ligação.
+
 ### Conversa e ajuda
 
 As instruções ficam em `backend/src/tutorInstructions.js`: uma ou duas frases curtas, uma pergunta curiosa por vez e poucos emojis. Aceita fantasia e escrita aproximada. A IA deve reconhecer um detalhe fornecido pela pessoa, sem inventar por ela; “sim”, repetição ou simples troca de animal não contam automaticamente. Ao reconhecer a descoberta, celebra sem exigir outra tarefa.

@@ -38,7 +38,9 @@ A recompensa de 40 XP acontece automaticamente uma única vez. É possível cont
 
 ## Ligação com a próxima descoberta
 
-Na brincadeira, um cavalo pode voar. Ao buscar informação sobre o mundo real, precisamos conferir. A atividade seguinte explora essa diferença em três perguntas curtas: imaginar, consultar um livro e corrigir a resposta. O cavalo é um exemplo fixo, não uma reprodução da conversa anterior. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
+Na brincadeira, um animal pode ter poderes inventados. A atividade seguinte retoma até três contribuições pertinentes da conversa concluída na mesma sessão e propõe uma nova fantasia: soltar estrelas pelo nariz. Esse poder é apresentado como uma proposta da atividade, nunca como algo que a pessoa teria dito. As três perguntas ensinam a imaginar, consultar um livro e corrigir a resposta. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
+
+Os trechos ficam apenas na memória junto do histórico. Se expirarem ou o servidor reiniciar, a atividade anuncia um exemplo novo com um hamster, sem fingir lembrar a conversa. O progresso continua salvo. A ligação reutiliza as palavras da pessoa; não gera fatos sobre o animal nem altera o gabarito.
 
 A revisão mantém o ID 6, os índices das alternativas corretas e os 40 XP. Quem já concluiu pode revisar sem ganhar pontos novamente. Progresso anterior é preservado; não comprova participação nesta nova versão do conteúdo.
 

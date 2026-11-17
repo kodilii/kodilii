@@ -20,7 +20,7 @@ Use uma tela compartilhada. A turma discute e uma pessoa digita ou seleciona. N�
 5. Kodi acolhe a ideia e faz uma pergunta curiosa. Respondam com um detalhe, como “ele voa”. Não precisa escrever uma frase completa nem corrigir a escrita.
 6. Ao reconhecer o novo detalhe na conversa, Kodi celebra e a missão conclui automaticamente. Não há botão separado de avaliação nem reescrita obrigatória. Se houver dúvida, continuem conversando; “sim” ou repetir a ideia não acrescentam um detalhe.
 7. A conclusão concede 40 XP uma vez, totalizando 160. A descoberta é perceber que um detalhe conta mais sobre a ideia.
-8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. A atividade usa uma história preparada com um cavalo voador, independentemente do animal escolhido no chat. Descubram a diferença entre imaginar, conferir num livro e corrigir uma resposta errada da IA.
+8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. A primeira pergunta retoma trechos da conversa e propõe um poder novo para o animal. Sem histórico disponível, anuncia um exemplo novo com um hamster. Descubram a diferença entre imaginar, conferir num livro e corrigir uma resposta errada da IA.
 9. A investigação acrescenta 40 XP e encerra as seis etapas com 200 XP. Revisões não duplicam XP. Explique que essa segunda atividade da unidade 2 usa cenários preparados e não consome chamadas Gemini.
 
 10. Fechem oralmente com outro tema: que pedido fariam para aprender as regras de um jogo? O que precisariam conferir na resposta? O XP mostra conclusão das etapas, não comprova que cada participante aprendeu.
