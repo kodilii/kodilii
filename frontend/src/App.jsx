@@ -97,15 +97,15 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
         </div>
         <section className="mission-entry" aria-labelledby="mission-title">
           <span className="question-kicker">UNIDADE 2 · CRIANDO COM IA</span>
-          <h2 id="mission-title">Um pedido mais claro</h2>
-          <p>{missionStatus === 'locked' ? 'Conclua as quatro descobertas para criar seu primeiro prompt com o Kodi.' : 'Melhore um pedido e receba dicas do Kodi. Uma missão, três pistas!'}</p>
+          <h2 id="mission-title">Uma ideia cheia de detalhes</h2>
+          <p>{missionStatus === 'locked' ? 'Conclua as quatro descobertas para imaginar com o Kodi.' : 'Conte uma ideia sobre um animal e acrescente um detalhe. Vale inventar!'}</p>
           <button className="start-button" disabled={busy || missionStatus === 'locked'} onClick={() => onStartLesson(5)}>
             {missionStatus === 'locked' ? <LockKeyhole size={20} /> : <Sparkles size={20} />}
             {missionStatus === 'locked' ? 'Em breve na sua jornada' : missionStatus === 'complete' ? 'Revisar missão' : 'Criar com o Kodi'}
           </button>
           <div className="mission-next-step">
             <h3>2. Confira antes de confiar</h3>
-            <p>{verificationStatus === 'locked' ? 'Depois de concluir seu prompt, investigue uma resposta de IA.' : 'Encontre uma afirmação suspeita, confira a fonte e decida como usar a informação.'}</p>
+            <p>{verificationStatus === 'locked' ? 'Depois de brincar com o Kodi, investigue uma resposta de IA.' : 'Encontre uma afirmação suspeita, confira a fonte e decida como usar a informação.'}</p>
             <button className="start-button" disabled={busy || verificationStatus === 'locked'} onClick={() => onStartLesson(6)}>
               {verificationStatus === 'locked' ? <LockKeyhole size={20} /> : verificationStatus === 'complete' ? <Check size={20} /> : <Sparkles size={20} />}
               {verificationStatus === 'locked' ? 'Conclua a missão com o Kodi' : verificationStatus === 'complete' ? 'Revisar investigação' : 'Investigar resposta'}
