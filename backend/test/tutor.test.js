@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { lessonContent } from '../src/lessonContent.js';
 
 test('repete uma vez em falha temporária, preservando pedido e prazo total', async () => {
-  const feedback = { emTema: true, assunto: true, publico: false, formato: false, comentario: 'Quem vai ler?' };
+  const feedback = { emTema: true, assunto: true, detalhe: false, comentario: 'O que ele gosta de fazer?' };
   for (const status of [500, 502, 503, 504]) {
     const requests = [];
     let reservations = 0;
@@ -118,7 +118,7 @@ test('migra SQLite v3 sem perder dados e persiste investigação ao reiniciar', 
 });
 
 test('cliente Gemini trata erros, bloqueios e JSON inválido sem expor chave', async () => {
-  const sample = { emTema: true, assunto: true, publico: false, formato: true, comentario: 'Quem vai ler?' };
+  const sample = { emTema: true, assunto: true, detalhe: false, comentario: 'O que ele gosta de fazer?' };
   const tutor = createTutor({ apiKey: 'test-secret', fetchImpl: async (url, options) => {
     assert.ok(!url.includes('test-secret'));
     assert.equal(options.headers['x-goog-api-key'], 'test-secret');

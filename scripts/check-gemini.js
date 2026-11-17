@@ -15,7 +15,7 @@ try {
       return response;
     },
   })(
-    'Explique a alimentação dos gatos para iniciantes em três frases curtas.',
+    'animal cavalo azul', { action: 'chat' },
   );
   console.log('Gemini respondeu:', JSON.stringify(feedback));
 } catch (error) {
