@@ -74,9 +74,9 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
           lastResult: chat.lastResult ? { ...chat.lastResult, awardedXp: 0, progress: store.progress(visitor) } : null });
         const input = await body(req);
         const prompt = validatePrompt(input.prompt);
-        // Mantém compatibilidade com clientes anteriores, que só enviavam tentativas.
-        const action = input.action ?? 'evaluate';
-        if (!['chat', 'evaluate'].includes(action)) fail(400, 'Escolha conversar ou avaliar o pedido.');
+        // Aceita a ação antiga, mas ambas usam a descoberta na conversa.
+        const action = input.action ?? 'chat';
+        if (!['chat', 'evaluate'].includes(action)) fail(400, 'Ação de conversa inválida.');
         if (chat.pending) fail(409, 'O Kodi ainda está respondendo. Aguarde um instante.');
         store.reserveTutor(visitor);
         chat.pending = true;
@@ -84,8 +84,10 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action,
           onRetry: () => store.reserveTutor(visitor, { retry: true }) })); }
         finally { chat.pending = false; }
-        const passed = action === 'evaluate' && feedback.emTema && feedback.assunto && feedback.publico && feedback.formato;
-        if (action === 'evaluate' && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
+        const hadIdea = Boolean(chat.lastResult?.feedback.emTema && chat.lastResult.feedback.assunto);
+        if (!hadIdea) feedback.detalhe = false;
+        const passed = feedback.emTema && feedback.assunto && feedback.detalhe;
+        if (hadIdea && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
         chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario });
         chat.messages = chat.messages.slice(-12);
         const result = passed ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };

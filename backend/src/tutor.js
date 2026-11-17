@@ -15,7 +15,7 @@ async function requestGemini(url, options, fetchImpl, pause, onRetry) {
   return response;
 }
 
-const criteria = ['assunto', 'publico', 'formato'];
+const criteria = ['assunto', 'detalhe'];
 export function validatePrompt(prompt) {
   if (typeof prompt !== 'string' || prompt.trim().length < 2 || prompt.length > 600)
     fail(400, 'Escreva entre 2 e 600 caracteres para conversar com o Kodi.');
@@ -44,7 +44,7 @@ export function createTutor({ apiKey, model = 'gemini-3.1-flash-lite', fetchImpl
           contents: [{ role: 'user', parts: [{ text: JSON.stringify({ historico: history, mensagemAtual: prompt }) }] }],
           generationConfig: { temperature: 0.5, maxOutputTokens: 500, responseMimeType: 'application/json',
             responseSchema: { type: 'OBJECT', properties: {
-              emTema: { type: 'BOOLEAN' }, assunto: { type: 'BOOLEAN' }, publico: { type: 'BOOLEAN' }, formato: { type: 'BOOLEAN' }, comentario: { type: 'STRING' },
+              emTema: { type: 'BOOLEAN' }, assunto: { type: 'BOOLEAN' }, detalhe: { type: 'BOOLEAN' }, comentario: { type: 'STRING' },
             }, required: ['emTema', ...criteria, 'comentario'] } },
         }),
       }, fetchImpl, pause, onRetry);

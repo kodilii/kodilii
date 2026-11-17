@@ -132,7 +132,7 @@ export const lessonContent = {
   6: {
     id: 6, title: 'Confira antes de confiar', xp: 40, nextTitle: null,
     intro: [
-      'A turma já melhorou um pedido para a IA. Mas um pedido claro também pode receber uma resposta errada.',
+      'A turma já contou uma ideia ao Kodi. Na brincadeira vale inventar; quando buscamos uma informação, precisamos conferir se ela é verdadeira.',
       'Vamos investigar uma resposta inventada para esta atividade. O instituto e a pesquisa citados no cenário também são fictícios.',
       'A cada passo, discutam o que sabemos e o que ainda falta conferir. Não é preciso conhecer tudo sobre gatos.',
     ],
