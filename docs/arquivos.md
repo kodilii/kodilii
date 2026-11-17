@@ -60,7 +60,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `backend/src/store.js` | Esquema e migrações SQLite até v4, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
 | `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
 | `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
-| `backend/src/tutorInstructions.js` | Instruções pedagógicas revisáveis: linguagem simples, exemplos de tom, uma decisão por mensagem, modos de conversa/avaliação e limites de ajuda. |
+| `backend/src/tutorInstructions.js` | Tom amigável com emojis, fantasia e escrita aproximada; reconhecimento de ideia e detalhe novo, segurança e ajuda gradual. |
 | `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
 | `backend/test/tutor.test.js` | Testa cliente Gemini com respostas simuladas, erros, migrações, recompensa única e progressão de ajuda. |
 | `backend/test/content.test.js` | Valida a estrutura das questões e dos gabaritos; separado dos testes do frontend. |
@@ -76,7 +76,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
 | `docs/apresentacao.md` | Preparação, roteiro de demonstração e tratamento de falhas durante a apresentação acadêmica. |
 | `docs/sequencia-pedagogica.md` | Objetivos das seis etapas para uso coletivo, discussão oral, rubrica de observação, uso pontual de IA e limites da proposta. |
-| `scripts/check-kodi-conversation.js` | Diagnóstico manual com quatro chamadas Gemini (até oito com repetições) para verificar histórico, esclarecimento de dúvida e rubrica; não altera o banco. |
+| `scripts/check-kodi-conversation.js` | Diagnóstico real de ideia, confirmação sem detalhe, escrita aproximada e tentativa de manipulação; quatro chamadas, até oito com repetições. `--collective` usa duas, até quatro com repetições. Não altera o banco. |
 
 ## O que não é publicado
 

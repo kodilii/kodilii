@@ -16,10 +16,10 @@ Use uma tela compartilhada. A turma discute e uma pessoa digita ou seleciona. N�
 1. Mostre a abertura com Kodi e a trilha horizontal com desbloqueio sequencial.
 2. Abra uma lição. Antes de selecionar, discutam o motivo da escolha. Se ocorrer um erro, usem a dica para reconsiderar. As questões objetivas e seus feedbacks são preparados no backend, sem consumir Gemini.
 3. Após as quatro lições (120 XP), abra “Criar com o Kodi”. Se a apresentação for curta, conclua as lições antecipadamente no mesmo navegador.
-4. Discutam oralmente qual animal ou aspecto querem conhecer, quem usará a explicação e como querem recebê-la.
-5. Uma pessoa escreve a versão completa construída pelo grupo e usa “Avaliar meu pedido”. O envio comum continua disponível para dúvidas, mas não é necessário conversar sobre cada detalhe com a IA.
-6. Se o Kodi indicar algo que falta, discutam a pista e revisem juntos antes de reenviar. A proposta é uma avaliação e uma revisão se necessária, sem bloquear outras dúvidas ou tentativas.
-7. Quando o pedido atender aos critérios, a conclusão concede 40 XP, totalizando 160. Peçam que alguém explique oralmente por que o pedido ficou mais claro; não precisam enviar essa explicação à IA.
+4. Enviem uma ideia curta, como “animal cavalo azul”. Pode ser um animal real ou inventado.
+5. Kodi acolhe a ideia e faz uma pergunta curiosa. Respondam com um detalhe, como “ele voa”. Não precisa escrever uma frase completa nem corrigir a escrita.
+6. Ao reconhecer o novo detalhe na conversa, Kodi celebra e a missão conclui automaticamente. Não há botão separado de avaliação nem reescrita obrigatória. Se houver dúvida, continuem conversando; “sim” ou repetir a ideia não acrescentam um detalhe.
+7. A conclusão concede 40 XP uma vez, totalizando 160. A descoberta é perceber que um detalhe conta mais sobre a ideia.
 8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. Investigue a afirmação suspeita, escolha como verificar a pesquisa citada e decida como tratar a informação ainda não confirmada.
 9. A investigação acrescenta 40 XP e encerra as seis etapas com 200 XP. Revisões não duplicam XP. Explique que essa segunda atividade da unidade 2 usa cenários preparados e não consome chamadas Gemini.
 
@@ -30,7 +30,7 @@ Use uma tela compartilhada. A turma discute e uma pessoa digita ou seleciona. N�
 - React e Vite apresentam as telas; Lucide fornece ícones.
 - O backend Node protege a chave e envia ao Gemini a missão, o histórico curto e as regras pedagógicas.
 - O Gemini gera comentários e avalia critérios; o servidor decide quando atribuir XP.
-- A conversa pode explorar escolhas anteriores, mas a avaliação exige um pedido completo na mensagem atual.
+- A conversa aceita palavras soltas; o histórico permite reconhecer uma ideia e um novo detalhe, sem exigir um pedido completo.
 - A ajuda mais concreta exige tentativas incompletas e tempo, controlados pelo servidor.
 - O modelo não foi treinado pelo projeto: o comportamento é orientado por instruções e contexto.
 

@@ -2,7 +2,7 @@
 
 Plataforma acadêmica de alfabetização em IA com o tutor Kodi, quatro lições básicas, uma missão de prompts, uma investigação de respostas e acesso sem login.
 
-O percurso foi revisado para discussão coletiva em uma tela compartilhada: a turma conversa e uma pessoa registra as escolhas. A [sequência pedagógica](docs/sequencia-pedagogica.md) descreve objetivos, indícios de compreensão e fechamento oral. O layout e os controles existentes foram preservados. Na missão de prompts, a proposta é discutir antes de enviar uma versão completa, com revisão se necessária; não há entrevista obrigatória nem limite rígido de duas mensagens.
+O percurso permite discussão coletiva em uma tela compartilhada. Na missão “Uma ideia cheia de detalhes”, basta contar uma ideia sobre um animal e acrescentar um detalhe na conversa com Kodi. Vale fantasia, palavras soltas e escrita aproximada, sem reescrever um pedido completo. Veja a [sequência pedagógica](docs/sequencia-pedagogica.md).
 
 ## Executar
 
@@ -42,7 +42,7 @@ O cookie representa um navegador. Outro navegador, janela anônima ou remoção 
 
 ## Verificar
 
-O [roteiro de apresentação](docs/apresentacao.md) descreve como demonstrar a trilha e o tutor. No chat, use o envio para explorar ideias e **Avaliar meu pedido** para conferir sua versão completa. Conversar não concede XP; reabrir a missão recupera o último resultado enquanto o histórico estiver disponível.
+O [roteiro de apresentação](docs/apresentacao.md) descreve como demonstrar a trilha e o tutor. No chat, envie uma ideia e depois um detalhe novo. A conclusão acontece na conversa e concede 40 XP uma única vez, sem botão de avaliação. Reabrir a missão recupera o último resultado enquanto o histórico estiver disponível.
 
 ```powershell
 npm test
