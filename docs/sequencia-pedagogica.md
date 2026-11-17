@@ -15,6 +15,10 @@ O Kodilii permite conversar e decidir em grupo numa tela compartilhada, sem pain
 
 Nas questões objetivas, o grupo pode discutir antes de escolher. Dicas ajudam após um erro e explicações aparecem depois do acerto. As perguntas de fechamento podem ser conversadas oralmente, sem chamadas à IA.
 
+As quatro lições iniciais usam duas frases de abertura, perguntas diretas e alternativas curtas. Os exemplos passam por fotos de animais, calendário, livros e personagens inventados. Não exigem digitação nem discussão obrigatória antes de clicar. A leitura pode ser feita em voz alta por quem apresenta; não há narração automática.
+
+IDs, ordem das perguntas, índices corretos e recompensas foram preservados. A revisão simplifica a linguagem sem apagar respostas salvas. Ainda precisa ser observada com o público pretendido para avaliar a compreensão; passar nos testes de software não valida a aprendizagem.
+
 ## Uma brincadeira com Kodi
 
 Exemplo de conversa, não roteiro obrigatório:
