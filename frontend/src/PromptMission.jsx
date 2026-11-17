@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Circle, Send, Sparkles } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 
 const criteria = [['assunto', 'Sobre o quê?'], ['publico', 'Para quem?'], ['formato', 'Como responder?']];
-const greeting = { role: 'assistant', text: 'Oi! Vou ajudar você a escrever uma pergunta mais clara para a IA, uma escolha de cada vez. Sobre qual animal você quer perguntar?' };
+const greeting = { role: 'assistant', text: 'Oi, turma! Conversem sobre um animal, quem vai usar a explicação e como querem a resposta. Uma pessoa escreve o pedido do grupo aqui e toca em “Avaliar meu pedido”. Se surgir uma dúvida, podem me perguntar.' };
 
 export default function PromptMission({ onExit, onEvaluate, history = [], initialResult = null }) {
   const [prompt, setPrompt] = useState('');
