@@ -105,7 +105,7 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
           </button>
           <div className="mission-next-step">
             <h3>2. Confira antes de confiar</h3>
-            <p>{verificationStatus === 'locked' ? 'Depois de brincar com o Kodi, investigue uma resposta de IA.' : 'Encontre uma afirmação suspeita, confira a fonte e decida como usar a informação.'}</p>
+            <p>{verificationStatus === 'locked' ? 'Depois de brincar com o Kodi, vamos conferir uma resposta de IA.' : 'Na história vale inventar. E na vida real? Vamos conferir juntos!'}</p>
             <button className="start-button" disabled={busy || verificationStatus === 'locked'} onClick={() => onStartLesson(6)}>
               {verificationStatus === 'locked' ? <LockKeyhole size={20} /> : verificationStatus === 'complete' ? <Check size={20} /> : <Sparkles size={20} />}
               {verificationStatus === 'locked' ? 'Conclua a missão com o Kodi' : verificationStatus === 'complete' ? 'Revisar investigação' : 'Investigar resposta'}
