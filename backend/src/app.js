@@ -87,6 +87,10 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         const hadIdea = Boolean(chat.lastResult?.feedback.emTema && chat.lastResult.feedback.assunto);
         if (!hadIdea) feedback.detalhe = false;
         const passed = feedback.emTema && feedback.assunto && feedback.detalhe;
+        if (feedback.emTema && feedback.assunto) {
+          chat.ideas = [...(chat.ideas ?? []), prompt].slice(-3);
+          if (passed) chat.discovery = [...chat.ideas];
+        }
         if (hadIdea && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
         chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario });
         chat.messages = chat.messages.slice(-12);
@@ -97,7 +101,20 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
       const match = path.match(/^\/api\/lessons\/([1-46])(?:\/(answers|complete))?$/);
       if (match) {
         const id = Number(match[1]);
-        if (req.method === 'GET' && !match[2]) return send(200, store.lesson(visitor, id));
+        if (req.method === 'GET' && !match[2]) {
+          const lesson = store.lesson(visitor, id);
+          if (id === 6) {
+            const discovery = conversation(visitor).discovery;
+            if (discovery?.length) {
+              lesson.intro = ['Vamos continuar a partir da sua conversa com o Kodi!', ...lesson.intro.slice(1)];
+              lesson.questions = lesson.questions.map((question, index) => index === 0 ? {
+                ...question,
+                context: `Você contou ao Kodi: ${discovery.map(text => `“${text}”`).join(' · ')}. Agora vamos brincar de imaginar esse animal soltando estrelas pelo nariz!`,
+              } : question);
+            }
+          }
+          return send(200, lesson);
+        }
         if (req.method === 'POST') {
           const input = await body(req);
           if (match[2] === 'answers') return send(200, store.answer(visitor, id, input.questionIndex, input.optionIndex));

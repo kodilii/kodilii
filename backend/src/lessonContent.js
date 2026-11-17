@@ -128,21 +128,21 @@ export const lessonContent = {
   6: {
     id: 6, title: 'Confira antes de confiar', xp: 40, nextTitle: null,
     intro: [
-      'Numa história, seu cavalo pode ser azul e voar! 🐴',
-      'Mas e os cavalos de verdade? Vamos descobrir como conferir uma resposta da IA.',
+      'Vamos imaginar um animal com um poder divertido! 🐾',
+      'Uma coisa pode acontecer numa história e não na vida real. Vamos conferir?',
     ],
     summary: 'Na história, vale inventar. Para aprender sobre o mundo real, vale conferir! Se a IA errar, podemos corrigir a resposta.',
     questions: [
       {
-        context: 'Você inventou uma história com um cavalo azul que voa.',
-        title: 'Esse cavalo pode voar na sua história?',
-        options: ['Não. Toda história precisa ser igual à vida real.', 'Sim! Na imaginação, podemos inventar.', 'Sim. Isso prova que cavalos de verdade voam.'],
+        context: 'Vamos usar um exemplo novo: imagine um hamster que solta estrelas pelo nariz!',
+        title: 'Esse poder pode existir na nossa história?',
+        options: ['Não. Toda história precisa ser igual à vida real.', 'Sim! Na imaginação, podemos inventar.', 'Sim. Isso prova que o animal tem esse poder na vida real.'],
         correct: 1,
         hint: 'Você está criando uma aventura ou contando um fato sobre a natureza?',
-        explanation: 'Pode voar, sim! É uma história inventada. Isso não quer dizer que cavalos de verdade voam.',
+        explanation: 'Pode, sim! A gente inventou esse poder para a história. Isso não prova que ele existe na vida real.',
       },
       {
-        context: 'Agora você pergunta sobre cavalos de verdade. Imagine que a IA responde: “Eles têm asas”.',
+        context: 'Agora imagine que a IA diz: “Esse animal solta estrelas pelo nariz na vida real também”.',
         title: 'Como conferir essa resposta?',
         options: ['Consultar um livro sobre animais com a turma.', 'Pedir à IA para falar a mesma coisa de novo.', 'Acreditar porque foi a IA que falou.'],
         correct: 0,
@@ -150,9 +150,9 @@ export const lessonContent = {
         explanation: 'O livro ajuda a conferir. Ouvir a mesma resposta da IA outra vez não prova que ela está certa.',
       },
       {
-        context: 'No livro sobre animais, a turma conferiu: cavalos de verdade não têm asas.',
+        context: 'Nesta atividade, a turma consultou um livro sobre o animal: ele não solta estrelas pelo nariz. Esse poder foi inventado para a história.',
         title: 'E agora, o que fazer com a resposta da IA?',
-        options: ['Copiar “cavalos têm asas” mesmo assim.', 'Dizer que toda resposta de IA está errada.', 'Corrigir: cavalos de verdade não têm asas.'],
+        options: ['Copiar que ele solta estrelas na vida real.', 'Dizer que toda resposta de IA está errada.', 'Corrigir: esse poder só existe na nossa história.'],
         correct: 2,
         hint: 'Você descobriu algo no livro. Como usar essa descoberta?',
         explanation: 'Boa! Você conferiu e corrigiu um erro. A IA pode ajudar, mas não acerta sempre.',
