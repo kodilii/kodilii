@@ -1,4 +1,4 @@
-# Roteiro de demonstração do Kodilii
+# Roteiro de demonstração coletiva do Kodilii
 
 ## Preparar
 
@@ -9,17 +9,21 @@
 
 O projeto é uma demonstração acadêmica operada por adultos com cenários fictícios. Não há login. O progresso pertence ao cookie daquele navegador e é salvo no SQLite.
 
+Use uma tela compartilhada. A turma discute e uma pessoa digita ou seleciona. Não é preciso abrir uma sessão em cada máquina nem cadastrar participantes. Consulte os objetivos e as sugestões de fechamento na [sequência pedagógica](sequencia-pedagogica.md). O progresso é da sessão no navegador; ele não registra aprendizagem individual nem separa turmas automaticamente.
+
 ## Demonstrar em sequência
 
 1. Mostre a abertura com Kodi e a trilha horizontal com desbloqueio sequencial.
-2. Abra uma lição. Mostre um erro e a dica; corrija e conclua. Explique que as questões objetivas usam gabaritos no backend, sem consumir Gemini.
+2. Abra uma lição. Antes de selecionar, discutam o motivo da escolha. Se ocorrer um erro, usem a dica para reconsiderar. As questões objetivas e seus feedbacks são preparados no backend, sem consumir Gemini.
 3. Após as quatro lições (120 XP), abra “Criar com o Kodi”. Se a apresentação for curta, conclua as lições antecipadamente no mesmo navegador.
-4. Converse: “Gosto do husky siberiano”. Depois mude: “Prefiro um gato. O que quer dizer público?”. Observe se o tutor acompanha a mudança e explica a dúvida sem escrever a solução.
-5. Mostre que conversar não concede XP. O envio e a tecla Enter servem para explorar ideias; o botão “Avaliar meu pedido” é a tentativa explícita.
-6. Escreva uma tentativa incompleta, como “Um gato”, e clique em avaliar. Ela deve receber orientação, sem concluir.
-7. Formule seu próprio pedido com assunto, leitor e formato; avalie. A conclusão concede 40 XP, totalizando 160.
+4. Discutam oralmente qual animal ou aspecto querem conhecer, quem usará a explicação e como querem recebê-la.
+5. Uma pessoa escreve a versão completa construída pelo grupo e usa “Avaliar meu pedido”. O envio comum continua disponível para dúvidas, mas não é necessário conversar sobre cada detalhe com a IA.
+6. Se o Kodi indicar algo que falta, discutam a pista e revisem juntos antes de reenviar. A proposta é uma avaliação e uma revisão se necessária, sem bloquear outras dúvidas ou tentativas.
+7. Quando o pedido atender aos critérios, a conclusão concede 40 XP, totalizando 160. Peçam que alguém explique oralmente por que o pedido ficou mais claro; não precisam enviar essa explicação à IA.
 8. Volte à trilha e abra “Investigar resposta”, liberada após concluir a missão com Kodi. Investigue a afirmação suspeita, escolha como verificar a pesquisa citada e decida como tratar a informação ainda não confirmada.
 9. A investigação acrescenta 40 XP e encerra as seis etapas com 200 XP. Revisões não duplicam XP. Explique que essa segunda atividade da unidade 2 usa cenários preparados e não consome chamadas Gemini.
+
+10. Fechem oralmente com outro tema: que pedido fariam para aprender as regras de um jogo? O que precisariam conferir na resposta? O XP mostra conclusão das etapas, não comprova que cada participante aprendeu.
 
 ## Explicar a implementação
 

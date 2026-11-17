@@ -94,6 +94,10 @@ Esta integração é uma demonstração acadêmica operada por adultos, com cen�
 
 ### Chat e ajuda gradual
 
+O conteúdo foi revisado para uso coletivo em uma tela. As questões objetivas e suas dicas continuam sem chamadas Gemini. Na missão, a turma pode discutir oralmente e enviar diretamente um pedido completo para avaliação. O tutor deve comentar um ponto concreto e pedir revisão apenas quando faltar um critério. Não há limite novo de mensagens, mudanças nos botões nem exigência de uma chamada por participante. Consulte [a sequência pedagógica](sequencia-pedagogica.md).
+
+`node scripts/check-kodi-conversation.js --collective` verifica dois pedidos fictícios (incompleto e revisado) com duas chamadas reais, até quatro se houver repetição. Não altera o banco. É uma verificação amostral do tutor, não validação de aprendizagem da turma.
+
 As orientações de linguagem ficam em `backend/src/tutorInstructions.js`. O tutor deve explicar o propósito da atividade, usar uma ou duas frases curtas e pedir uma decisão por vez. Ao receber “não entendi”, deve explicar o mesmo ponto antes de avançar. Exemplos de tom demonstram como acompanhar uma confirmação curta, esclarecer uma palavra e orientar sem entregar o pedido pronto. A interface usa “Sobre o quê?”, “Para quem?”, “Como responder?” e “Avaliar meu pedido”. Os limites de extensão são instruções ao modelo, não truncamento das respostas.
 
 A interface mantém a missão visível e apresenta mensagens em conversa. Enter e o botão de envio conversam; “Avaliar meu pedido” envia o texto completo para avaliação. Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, “Continuar praticando” permite conversar e avaliar outra versão sem ganhar XP novamente. O servidor mantém as últimas 12 mensagens e o último resultado em memória por até 30 minutos de inatividade (máximo de 500 conversas); reiniciar o servidor perde esses dados, mas preserva XP e contadores no SQLite. O cliente não envia histórico nem escolhe o nível de ajuda.

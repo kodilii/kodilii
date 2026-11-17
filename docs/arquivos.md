@@ -75,6 +75,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
 | `docs/apresentacao.md` | Preparação, roteiro de demonstração e tratamento de falhas durante a apresentação acadêmica. |
+| `docs/sequencia-pedagogica.md` | Objetivos das seis etapas para uso coletivo, discussão oral, rubrica de observação, uso pontual de IA e limites da proposta. |
 | `scripts/check-kodi-conversation.js` | Diagnóstico manual com quatro chamadas Gemini (até oito com repetições) para verificar histórico, esclarecimento de dúvida e rubrica; não altera o banco. |
 
 ## O que não é publicado

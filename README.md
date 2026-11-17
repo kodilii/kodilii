@@ -2,6 +2,8 @@
 
 Plataforma acadêmica de alfabetização em IA com o tutor Kodi, quatro lições básicas, uma missão de prompts, uma investigação de respostas e acesso sem login.
 
+O percurso foi revisado para discussão coletiva em uma tela compartilhada: a turma conversa e uma pessoa registra as escolhas. A [sequência pedagógica](docs/sequencia-pedagogica.md) descreve objetivos, indícios de compreensão e fechamento oral. O layout e os controles existentes foram preservados. Na missão de prompts, a proposta é discutir antes de enviar uma versão completa, com revisão se necessária; não há entrevista obrigatória nem limite rígido de duas mensagens.
+
 ## Executar
 
 Requisito: Node.js **24.14 ou superior** (validado no 24.14.1).
