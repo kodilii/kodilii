@@ -13,3 +13,9 @@ test('lições possuem perguntas e gabaritos válidos', () => {
     }
   }
 });
+
+test('revisão coletiva mantém IDs e índices de acerto compatíveis com progresso salvo', () => {
+  assert.deepEqual(Object.fromEntries(Object.values(lessonContent).map(lesson => [lesson.id, lesson.questions.map(question => question.correct)])), {
+    1: [1, 0, 2], 2: [2, 0, 1], 3: [1, 2, 0], 4: [1, 2, 0], 6: [1, 0, 2],
+  });
+});
