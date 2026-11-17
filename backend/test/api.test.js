@@ -136,6 +136,42 @@ test('investigação exige descoberta com Kodi, oculta gabaritos e concede 40 XP
   } finally { await app.close(); }
 });
 
+test('investigação retoma a conversa da sessão e usa exemplo novo após expirar', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  const app = await start(undefined, { tutor: async () => {
+    calls++;
+    return { emTema: true, assunto: true, detalhe: true, comentario: 'Que ideia legal!' };
+  } });
+  try {
+    const hamster = app.client();
+    const gato = app.client();
+    for (const [client, animal, detail] of [[hamster, 'meu hamster', 'ele corre'], [gato, 'um gato verde', 'ele pula']]) {
+      await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+      await client.call('/missions/prompt', { prompt: animal });
+      now += 11000;
+      await client.call('/missions/prompt', { prompt: detail });
+      now += 11000;
+    }
+    const lesson = (await hamster.call('/lessons/6')).body;
+    assert.match(lesson.questions[0].context, /meu hamster/);
+    assert.match(lesson.questions[0].context, /ele corre/);
+    assert.doesNotMatch(JSON.stringify(lesson), /cavalo|gato verde/);
+    const other = (await gato.call('/lessons/6')).body;
+    assert.match(other.questions[0].context, /gato verde/);
+    assert.doesNotMatch(other.questions[0].context, /hamster/);
+    assert.equal((await hamster.call('/lessons/6/answers', { questionIndex: 0, optionIndex: 1 })).body.correct, true);
+    assert.equal((await hamster.call('/lessons/6')).body.resumeIndex, 1);
+    now += 1800001;
+    const expired = (await hamster.call('/lessons/6')).body;
+    assert.match(expired.questions[0].context, /exemplo novo/);
+    assert.doesNotMatch(expired.questions[0].context, /Você contou|meu hamster/);
+    assert.equal(expired.resumeIndex, 1);
+    assert.equal(calls, 4);
+  } finally { await app.close(); }
+});
+
 test('palavras soltas usam histórico e detalhe conclui no chat sem reescrita nem XP duplicado', async t => {
   let now = Date.now();
   t.mock.method(Date, 'now', () => now);
