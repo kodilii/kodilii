@@ -11,7 +11,7 @@ O Kodilii permite conversar e decidir em grupo numa tela compartilhada, sem pain
 | 3. A IA pode errar? | Procurar evidências para conferir uma afirmação. | Não |
 | 4. Use a IA com segurança | Proteger dados e evitar prejudicar outras pessoas. | Não |
 | 5. Uma ideia cheia de detalhes | Acrescentar uma informação a uma ideia numa conversa curta. | Sim |
-| 6. Confira antes de confiar | Investigar uma afirmação e reconhecer o que ainda não foi confirmado. | Não |
+| 6. Confira antes de confiar | Distinguir fantasia de informação real, conferir e corrigir um erro. | Não |
 
 Nas questões objetivas, o grupo pode discutir antes de escolher. Dicas ajudam após um erro e explicações aparecem depois do acerto. As perguntas de fechamento podem ser conversadas oralmente, sem chamadas à IA.
 
@@ -34,7 +34,9 @@ A recompensa de 40 XP acontece automaticamente uma única vez. É possível cont
 
 ## Ligação com a próxima descoberta
 
-Na brincadeira, um cavalo pode voar. Ao buscar informação sobre o mundo real, precisamos conferir. A atividade seguinte explora essa diferença usando um cenário preparado, sem consumir Gemini.
+Na brincadeira, um cavalo pode voar. Ao buscar informação sobre o mundo real, precisamos conferir. A atividade seguinte explora essa diferença em três perguntas curtas: imaginar, consultar um livro e corrigir a resposta. O cavalo é um exemplo fixo, não uma reprodução da conversa anterior. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
+
+A revisão mantém o ID 6, os índices das alternativas corretas e os 40 XP. Quem já concluiu pode revisar sem ganhar pontos novamente. Progresso anterior é preservado; não comprova participação nesta nova versão do conteúdo.
 
 ## Limites
 
