@@ -91,6 +91,85 @@ test('missão incompleta ou resposta inválida não concede XP', async () => {
   }
 });
 
+test('reenvio confirmado recupera resposta sem chamada, mensagem ou XP duplicados', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  const app = await start(undefined, { tutor: async () => {
+    calls++;
+    return { emTema: true, assunto: true, detalhe: true, comentario: 'Que descoberta!' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    const idea = { prompt: 'hamster', requestId: 'mensagem-001' };
+    assert.equal((await client.call('/missions/prompt', { ...idea, requestId: {} })).status, 400);
+    await client.call('/missions/prompt', idea);
+    assert.equal((await client.call('/missions/prompt', idea)).status, 200);
+    assert.equal(calls, 1);
+    assert.equal((await client.call('/missions/prompt', { ...idea, prompt: 'cachorro' })).status, 409);
+    now += 11000;
+    const detail = { prompt: 'ele corre', requestId: 'mensagem-002' };
+    assert.equal((await client.call('/missions/prompt', detail)).body.awardedXp, 40);
+    const replay = (await client.call('/missions/prompt', detail)).body;
+    assert.equal(replay.passed, true);
+    assert.equal(replay.awardedXp, 0);
+    assert.equal(replay.progress.xp, 160);
+    assert.equal(calls, 2);
+    assert.equal((await client.call('/missions/prompt')).body.history.length, 4);
+    const other = app.client();
+    await other.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await other.call('/missions/prompt', idea)).status, 200);
+    assert.equal(calls, 3);
+    now += 1800001;
+    assert.equal((await client.call('/missions/prompt', idea)).status, 200);
+    assert.equal(calls, 4);
+  } finally { await app.close(); }
+});
+
+test('falha do provedor permite tentar o mesmo identificador novamente', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  const app = await start(undefined, { tutor: async () => {
+    if (++calls === 1) throw Object.assign(new Error('Tente novamente.'), { status: 503 });
+    return { emTema: true, assunto: true, detalhe: false, comentario: 'O que ele faz?' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    const message = { prompt: 'hamster', requestId: 'mensagem-001' };
+    assert.equal((await client.call('/missions/prompt', message)).status, 503);
+    now += 11000;
+    assert.equal((await client.call('/missions/prompt', message)).status, 200);
+    assert.equal(calls, 2);
+    assert.equal((await client.call('/missions/prompt')).body.history.length, 2);
+  } finally { await app.close(); }
+});
+
+test('aprovação excessiva do modelo não transforma confirmação ou repetição em descoberta', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const app = await start(undefined, { tutor: async () => ({ emTema: true, assunto: true, detalhe: true, comentario: 'Tudo certo!' }) });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    for (const prompt of ['sim', 'hamster', 'HAMSTER!', 'não sei']) {
+      const response = await client.call('/missions/prompt', { prompt });
+      assert.equal(response.status, 200);
+      assert.equal(response.body.passed, false);
+      assert.equal(response.body.awardedXp, 0);
+      now += 11000;
+    }
+    const result = await client.call('/missions/prompt', { prompt: 'coreno' });
+    assert.equal(result.body.awardedXp, 40);
+    const context = (await client.call('/lessons/6')).body.questions[0].context;
+    assert.match(context, /hamster/);
+    assert.match(context, /coreno/);
+    assert.doesNotMatch(context, /não sei|HAMSTER!/);
+  } finally { await app.close(); }
+});
+
 async function solve(client, id) {
   const lesson = lessonContent[id];
   for (let index = 0; index < lesson.questions.length; index++) {
