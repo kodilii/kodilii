@@ -26,6 +26,12 @@
 .chat-bubble { max-width: 78%; border-radius: 18px 18px 18px 5px; background: #2b2440; border: 1px solid #403354; padding: 14px 18px; overflow-wrap: anywhere; }
 .chat-author { font-size: 11px; font-weight: 800; color: #d8c7ff; }
 .chat-bubble p { margin: 5px 0 0; line-height: 1.65; white-space: pre-wrap; font-size: 15px; color: #f0ebf8; }
+.chat-story { margin-top: 14px; padding: 14px; border-left: 3px solid #ffd654; border-radius: 10px; background: #211b32; }
+.chat-story > strong { color: #ffd654; }
+.chat-story small { display: block; margin-top: 10px; color: #c2badf; }
+.chat-story-comparison { margin: 18px 0; padding: 16px; background: #29213e; border-radius: 14px; overflow-wrap: anywhere; }
+.chat-story-comparison summary { cursor: pointer; color: #ffd654; }
+.chat-story-comparison p { white-space: pre-wrap; line-height: 1.6; }
 .chat-message.user { justify-content: flex-end; padding-left: 30px; }
 .chat-message.user .chat-bubble { background: #6245ac; border-color: #8061c8; border-radius: 18px 18px 5px 18px; }
 .chat-message.user .chat-author { color: #e5d9ff; }
