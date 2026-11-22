@@ -220,6 +220,26 @@ test('cria mini-história e revisa a versão do servidor sem XP ou chamadas dupl
   } finally { await app.close(); }
 });
 
+test('dicas de escrita acompanham mensagem e retomada sem bloquear XP', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const tip = { original:'da', sugestao:'dá', explicacao:'Aqui, dá vem do verbo dar.' };
+  const app = await start(undefined, { tutor: async () => ({ emTema:true, assunto:true, detalhe:true, comentario:'Uma pirueta!', historia:'O cisne dá uma pirueta no lago.', correcoes:[tip, { ...tip, original:'erro inventado' }] }) });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted:[1,2,3,4] });
+    const first = (await client.call('/missions/prompt', {prompt:'um cisne'})).body;
+    assert.deepEqual(first.feedback.correcoes, []);
+    now += 11000;
+    const result = (await client.call('/missions/prompt', {prompt:'Ele da pirueta'})).body;
+    assert.deepEqual(result.feedback.correcoes, [tip]);
+    assert.equal(result.awardedXp, 40);
+    const history = (await client.call('/missions/prompt')).body.history;
+    assert.equal(history.at(-2).text, 'Ele da pirueta');
+    assert.deepEqual(history.at(-2).corrections, [tip]);
+  } finally { await app.close(); }
+});
+
 async function solve(client, id) {
   const lesson = lessonContent[id];
   for (let index = 0; index < lesson.questions.length; index++) {
