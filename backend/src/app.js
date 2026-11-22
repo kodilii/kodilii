@@ -77,7 +77,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         const prompt = validatePrompt(input.prompt);
         // Aceita a ação antiga, mas ambas usam a descoberta na conversa.
         const action = input.action ?? 'chat';
-        if (!['chat', 'evaluate'].includes(action)) fail(400, 'Ação de conversa inválida.');
+        if (!['chat', 'evaluate', 'revise'].includes(action)) fail(400, 'Ação de conversa inválida.');
         const requestId = input.requestId;
         if (requestId !== undefined && (typeof requestId !== 'string' || !/^[a-zA-Z0-9-]{8,80}$/.test(requestId)))
           fail(400, 'Identificador de mensagem inválido.');
@@ -86,25 +86,34 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
           if (previous.prompt !== prompt || previous.action !== action) fail(409, 'Esta mensagem já foi enviada com outro conteúdo.');
           return send(200, { ...previous.result, awardedXp: 0, progress: store.progress(visitor) });
         }
+        if (action === 'revise' && !chat.story) fail(409, 'Vamos criar uma história com o Kodi primeiro.');
         if (chat.pending) fail(409, 'O Kodi ainda está respondendo. Aguarde um instante.');
         store.reserveTutor(visitor);
         chat.pending = true;
         let feedback;
-        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action,
+        try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action, story: chat.story,
           onRetry: () => store.reserveTutor(visitor, { retry: true }) })); }
         finally { chat.pending = false; }
         const hadIdea = Boolean(chat.ideas?.length);
         feedback = guardDiscovery(prompt, feedback, chat.messages, hadIdea);
         const passed = feedback.emTema && feedback.assunto && feedback.detalhe;
+        if (action === 'revise' && passed && (!feedback.historia || feedback.historia === chat.story.text))
+          fail(502, 'O Kodi não conseguiu mudar a história. Tente novamente.');
+        if (!passed) feedback.historia = '';
+        if (passed && feedback.historia) {
+          chat.story = { text: feedback.historia, previousText: action === 'revise' ? chat.story.text : null,
+            change: action === 'revise' ? prompt : null };
+        }
         if (feedback.emTema && feedback.assunto) {
           chat.ideas = rememberIdea(chat.ideas ?? [], prompt);
           if (passed) chat.discovery = [...chat.ideas];
         }
         if (hadIdea && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
-        chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario });
+        chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario,
+          ...(passed && feedback.historia ? { story: feedback.historia } : {}) });
         chat.messages = chat.messages.slice(-12);
-        const result = passed ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };
-        chat.lastResult = { feedback, passed, action, ...result };
+        const result = passed && action !== 'revise' ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };
+        chat.lastResult = { feedback, passed, action, story: chat.story ?? null, ...result };
         if (requestId) {
           chat.receipts ??= new Map();
           chat.receipts.set(requestId, { prompt, action, result: chat.lastResult });

@@ -27,11 +27,14 @@ export function validateFeedback(value) {
       criteria.some(key => typeof value[key] !== 'boolean') ||
       typeof value.comentario !== 'string' || !value.comentario.trim() || value.comentario.length > 700)
     fail(502, 'O Kodi não conseguiu organizar a dica. Tente novamente.');
-  return Object.fromEntries(['emTema', ...criteria, 'comentario'].map(key => [key, value[key]]));
+  if (value.historia !== undefined && (typeof value.historia !== 'string' || value.historia.length > 800))
+    fail(502, 'O Kodi não conseguiu organizar a história. Tente novamente.');
+  return { ...Object.fromEntries(['emTema', ...criteria, 'comentario'].map(key => [key, value[key]])),
+    ...(value.historia !== undefined ? { historia: value.historia.trim() } : {}) };
 }
 
 export function createTutor({ apiKey, model = 'gemini-3.1-flash-lite', fetchImpl = fetch, pause = delay } = {}) {
-  return async (prompt, { level = 1, history = [], action = 'evaluate', onRetry = () => {} } = {}) => {
+  return async (prompt, { level = 1, history = [], action = 'chat', story = null, onRetry = () => {} } = {}) => {
     if (!apiKey) fail(503, 'Configure GEMINI_API_KEY no .env da raiz e reinicie o servidor.');
     if (!/^[a-zA-Z0-9.-]+$/.test(model)) fail(503, 'GEMINI_MODEL inválido.');
     let response;
@@ -41,11 +44,11 @@ export function createTutor({ apiKey, model = 'gemini-3.1-flash-lite', fetchImpl
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: tutorInstructions(action, level) }] },
-          contents: [{ role: 'user', parts: [{ text: JSON.stringify({ historico: history, mensagemAtual: prompt }) }] }],
-          generationConfig: { temperature: 0.5, maxOutputTokens: 500, responseMimeType: 'application/json',
+          contents: [{ role: 'user', parts: [{ text: JSON.stringify({ historico: history, historiaAtual: story?.text ?? null, mensagemAtual: prompt }) }] }],
+          generationConfig: { temperature: 0.5, maxOutputTokens: 900, responseMimeType: 'application/json',
             responseSchema: { type: 'OBJECT', properties: {
-              emTema: { type: 'BOOLEAN' }, assunto: { type: 'BOOLEAN' }, detalhe: { type: 'BOOLEAN' }, comentario: { type: 'STRING' },
-            }, required: ['emTema', ...criteria, 'comentario'] } },
+              emTema: { type: 'BOOLEAN' }, assunto: { type: 'BOOLEAN' }, detalhe: { type: 'BOOLEAN' }, comentario: { type: 'STRING' }, historia: { type: 'STRING' },
+            }, required: ['emTema', ...criteria, 'comentario', 'historia'] } },
         }),
       }, fetchImpl, pause, onRetry);
     } catch (error) {
@@ -64,6 +67,9 @@ export function createTutor({ apiKey, model = 'gemini-3.1-flash-lite', fetchImpl
       if (candidate?.finishReason !== 'STOP') throw new Error();
       value = JSON.parse(candidate.content.parts.map(part => part.text || '').join(''));
     } catch { fail(502, 'O Kodi não conseguiu responder a esta tentativa. Revise o texto e tente novamente.'); }
-    return validateFeedback(value);
+    const feedback = validateFeedback(value);
+    if (feedback.emTema && feedback.assunto && feedback.detalhe && !feedback.historia)
+      fail(502, 'O Kodi não conseguiu terminar a mini-história. Tente novamente.');
+    return feedback;
   };
 }
