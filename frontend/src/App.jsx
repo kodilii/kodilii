@@ -28,7 +28,7 @@ function Welcome({ onStart, busy, error }) {
   );
 }
 
-function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
+export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const completed = progress.completed.filter(id => id <= 4).length;
   const journeyLessons = lessons.filter(lesson => lesson.id <= 4).map((lesson) => ({ ...lesson, status: lessonStatus(progress, lesson.id) }));
@@ -58,6 +58,8 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
       <section className="journey-content" aria-labelledby="journey-title">
         {error && <p role="alert" className="connection-error">{error}</p>}
         {busy && <p role="status">Abrindo a lição…</p>}
+        <div className="journey-intro"><div><span className="journey-overline">Aprender. Imaginar. Descobrir.</span><h2>Pequenas ideias,<br />grandes descobertas.</h2><p>Escolha seu próximo passo. O Kodi vai com você.</p></div><img src={wavingMascotPath} alt="Kodi acenando para você" /></div>
+        <div className="journey-unit-surface">
         <header className="unit-banner">
           <span>UNIDADE 1</span>
           <h1 id="journey-title">Primeiros passos com IA</h1>
@@ -68,7 +70,8 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
         </header>
 
         <div className="journey-map" id="journey-path">
-          <ol className="journey-lessons" aria-label="Lições da unidade">
+          <p className="journey-swipe-hint">Deslize para explorar a trilha <ArrowRight size={15} aria-hidden="true" /></p>
+          <ol className="journey-lessons" aria-label="Lições da unidade" tabIndex={0}>
             {journeyLessons.map((lesson, index) => (
               <li className={`journey-step ${lesson.status}`} key={lesson.id}>
                 {index < journeyLessons.length - 1 && (
@@ -95,14 +98,17 @@ function Home({ onBack, onStartLesson, progress, lessons, busy, error }) {
             <img src={wavingMascotPath} alt="Kodi torcendo por você" />
           </div>
         </div>
+        </div>
         <section className="mission-entry" aria-labelledby="mission-title">
           <span className="question-kicker">UNIDADE 2 · CRIANDO COM IA</span>
+          <div className="mission-create">
           <h2 id="mission-title">Uma ideia cheia de detalhes</h2>
           <p>{missionStatus === 'locked' ? 'Conclua as quatro descobertas para imaginar com o Kodi.' : 'Conte uma ideia sobre um animal e acrescente um detalhe. Vale inventar!'}</p>
           <button className="start-button" disabled={busy || missionStatus === 'locked'} onClick={() => onStartLesson(5)}>
             {missionStatus === 'locked' ? <LockKeyhole size={20} /> : <Sparkles size={20} />}
             {missionStatus === 'locked' ? 'Em breve na sua jornada' : missionStatus === 'complete' ? 'Revisar missão' : 'Criar com o Kodi'}
           </button>
+          </div>
           <div className="mission-next-step">
             <h3>2. Confira antes de confiar</h3>
             <p>{verificationStatus === 'locked' ? 'Depois de brincar com o Kodi, vamos conferir uma resposta de IA.' : 'Na história vale inventar. E na vida real? Vamos conferir juntos!'}</p>
