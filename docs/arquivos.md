@@ -57,11 +57,13 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `backend/.env.example` | Exemplo sem segredo: chave vazia, modelo Gemini, porta, host, origem e cookie. O `.env` real fica na raiz. |
 | `backend/src/server.js` | Carrega o `.env` da raiz, configura o tutor e o banco, abre a porta HTTP e trata encerramento. |
 | `backend/src/app.js` | Rotas HTTP, sessão anônima, validação de pedidos, histórico em memória e ligação entre tutor e progresso. |
+| `backend/src/missionLogic.js` | Veta confirmações e repetições como novos detalhes; preserva a ideia inicial e limita os trechos exibidos na investigação. |
 | `backend/src/store.js` | Esquema e migrações SQLite até v4, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
 | `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
 | `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
 | `backend/src/tutorInstructions.js` | Tom amigável com emojis, fantasia e escrita aproximada; reconhecimento de ideia e detalhe novo, segurança e ajuda gradual. |
 | `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
+| `backend/test/missionLogic.test.js` | Testa conclusões indevidas do modelo, memória da ideia inicial e corte seguro de trechos com emojis. |
 | `backend/test/tutor.test.js` | Testa cliente Gemini com respostas simuladas, erros, migrações, recompensa única e progressão de ajuda. |
 | `backend/test/content.test.js` | Valida a estrutura das questões e dos gabaritos; separado dos testes do frontend. |
 

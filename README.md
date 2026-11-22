@@ -37,6 +37,8 @@ npm --prefix frontend run dev
 - Sessão anônima por cookie HttpOnly, sem nome, e-mail ou senha.
 - Importação única do progresso da versão anterior (localStorage).
 - Falhas de conexão permitem tentar novamente, sem mostrar conclusão antes da confirmação do servidor.
+- Reenvios da mesma mensagem já processada recuperam a resposta recente sem outra chamada ao Gemini, enquanto a conversa estiver em memória.
+- Confirmações simples e repetições não contam como detalhe novo; continuar praticando mantém o chat aberto sem novos XP.
 
 O cookie representa um navegador. Outro navegador, janela anônima ou remoção do cookie criam uma nova jornada. Use sempre o mesmo endereço: localhost e 127.0.0.1 têm cookies separados.
 

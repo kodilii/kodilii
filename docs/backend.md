@@ -76,7 +76,9 @@ A missão 5, “Uma ideia cheia de detalhes”, é liberada após as quatro liç
 
 `GET /api/missions/prompt` retorna metadados, `history` e `lastResult`. Na retomada, `awardedXp` é zero e o progresso vem do banco. `POST /api/missions/prompt` recebe `{ prompt, action? }`, com texto de 2–600 caracteres. A ação padrão é `chat`; `evaluate` continua aceita por compatibilidade, com a mesma regra de conclusão. Retorna `{ feedback, passed, action, progress, awardedXp }`.
 
-O feedback contém `emTema`, `assunto`, `detalhe` e `comentario`. O servidor exige uma ideia reconhecida no resultado anterior e os três indicadores verdadeiros para concluir. Sem ideia anterior, força `detalhe=false`: a primeira mensagem não concede XP. Uma descoberta na conversa concede 40 XP uma vez. O cliente não define histórico, conclusão ou pontuação. Repetições não duplicam recompensa.
+O feedback contém `emTema`, `assunto`, `detalhe` e `comentario`. O servidor exige uma ideia já aceita na conversa e os três indicadores verdadeiros para concluir. Sem ideia anterior, força `detalhe=false`: a primeira mensagem não concede XP. Confirmações simples e repetições no histórico recente são vetadas mesmo se o modelo aprovar. Uma descoberta na conversa concede 40 XP uma vez. O cliente não define histórico, conclusão ou pontuação. Repetições não duplicam recompensa.
+
+O POST aceita `requestId` opcional (8–80 caracteres alfanuméricos ou hífen). O frontend reutiliza esse identificador ao tentar novamente a mesma mensagem após erro. As últimas seis respostas bem-sucedidas ficam em memória por conversa: repetir ID e conteúdo retorna o resultado, com progresso atual e zero XP adicional, sem nova chamada ao Gemini. Reutilizar o ID com outro conteúdo ou ação retorna 409. Falhas não são armazenadas. Enquanto há resposta pendente, um novo envio retorna 409. A proteção termina quando a conversa expira ou o servidor reinicia; não é persistência de mensagens.
 
 Configure `GEMINI_API_KEY` no `.env` da raiz. `GEMINI_MODEL` é opcional, padrão `gemini-3.1-flash-lite`. A chave vai apenas no cabeçalho entre backend e Google. Reinicie o servidor após editar `.env`.
 
@@ -84,13 +86,13 @@ O banco permanece na versão 4, preservando conclusões anteriores. A versão 2 
 
 “Confira antes de confiar” exige a missão 5 e usa três questões preparadas no servidor. Concede 40 XP uma vez, totalizando 200 XP nas seis etapas, sem chamadas ao Gemini.
 
-Ao concluir a missão, a sessão mantém uma cópia das últimas três contribuições que o tutor reconheceu como pertinentes e relacionadas ao assunto. `GET /api/lessons/6` usa esses trechos somente na abertura da atividade, sem alterar gabaritos ou o conteúdo global. Eles expiram junto da conversa e não são gravados no SQLite. Sem esses trechos, a atividade identifica explicitamente um exemplo novo. Não há nova chamada ao provedor para essa ligação.
+Ao concluir a missão, a sessão mantém a primeira ideia e até duas contribuições recentes, sem confirmações simples nem duplicatas. `GET /api/lessons/6` usa esses trechos somente na abertura da atividade, com até 100 caracteres por trecho e reticências se houver corte, sem alterar gabaritos ou o conteúdo global. Eles expiram junto da conversa e não são gravados no SQLite. Sem esses trechos, a atividade identifica explicitamente um exemplo novo. Não há nova chamada ao provedor para essa ligação.
 
 ### Conversa e ajuda
 
 As instruções ficam em `backend/src/tutorInstructions.js`: uma ou duas frases curtas, uma pergunta curiosa por vez e poucos emojis. Aceita fantasia e escrita aproximada. A IA deve reconhecer um detalhe fornecido pela pessoa, sem inventar por ela; “sim”, repetição ou simples troca de animal não contam automaticamente. Ao reconhecer a descoberta, celebra sem exigir outra tarefa.
 
-A interface mostra “Sua ideia” e “Um detalhe novo”. Enter ou a seta enviam; Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, é possível voltar à trilha ou continuar praticando sem novos XP. Não existe botão separado de avaliação.
+A interface mostra “Sua ideia” e “Um detalhe novo”. Enter ou a seta enviam; Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, é possível voltar à trilha ou continuar praticando sem novos XP. A prática mantém o campo aberto mesmo após outra descoberta; a seta do cabeçalho volta à trilha. Não existe botão separado de avaliação.
 
 O servidor guarda as últimas 12 mensagens e o último resultado em memória por 30 minutos de inatividade, até 500 conversas. Reiniciar perde esse contexto, mas preserva XP e contadores no SQLite. Uma nova conversa começa pela ideia novamente.
 

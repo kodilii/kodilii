@@ -38,7 +38,7 @@ A recompensa de 40 XP acontece automaticamente uma única vez. É possível cont
 
 ## Ligação com a próxima descoberta
 
-Na brincadeira, um animal pode ter poderes inventados. A atividade seguinte retoma até três contribuições pertinentes da conversa concluída na mesma sessão e propõe uma nova fantasia: soltar estrelas pelo nariz. Esse poder é apresentado como uma proposta da atividade, nunca como algo que a pessoa teria dito. As três perguntas ensinam a imaginar, consultar um livro e corrigir a resposta. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
+Na brincadeira, um animal pode ter poderes inventados. A atividade seguinte retoma a primeira ideia e até duas contribuições recentes da conversa concluída na mesma sessão e propõe uma nova fantasia: soltar estrelas pelo nariz. Os trechos têm até 100 caracteres cada; reticências sinalizam cortes. Esse poder é apresentado como uma proposta da atividade, nunca como algo que a pessoa teria dito. As três perguntas ensinam a imaginar, consultar um livro e corrigir a resposta. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
 
 Os trechos ficam apenas na memória junto do histórico. Se expirarem ou o servidor reiniciar, a atividade anuncia um exemplo novo com um hamster, sem fingir lembrar a conversa. O progresso continua salvo. A ligação reutiliza as palavras da pessoa; não gera fatos sobre o animal nem altera o gabarito.
 
