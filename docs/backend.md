@@ -90,9 +90,19 @@ Ao concluir a missão, a sessão mantém a primeira ideia e até duas contribui�
 
 ### Conversa e ajuda
 
+#### Mini-história e mudança de instrução
+
+O Gemini retorna também `historia`: vazia enquanto falta uma contribuição; duas ou três frases quando reconhece ideia e detalhe. A criação vem na mesma chamada da descoberta. O cliente real rejeita uma descoberta sem história; o limite de validação é 800 caracteres, com orientação de até 500 ao modelo. A resposta é texto simples, sem HTML executável.
+
+Após criar, o chat oferece **Mude uma coisa**. O POST usa `action: "revise"`, exige uma história existente na sessão e envia ao Gemini a versão mantida pelo servidor. Um campo de história enviado pelo navegador é ignorado. A resposta inclui `story: { text, previousText, change }`. O frontend permite comparar antes e depois. Uma mudança aceita não concede XP extra. Pedidos recusados ou respostas inválidas preservam a versão anterior; uma revisão idêntica é rejeitada para permitir nova tentativa. Reenvios com o mesmo identificador continuam sem nova chamada.
+
+História e comparação ficam na memória da conversa (30 minutos de inatividade). Reabrir o chat na mesma sessão recupera os dados; reiniciar o servidor os perde. O XP continua no SQLite. Ainda não há galeria ou salvamento permanente das criações.
+
+O comando `node scripts/check-kodi-stories.js` verifica criação com hamster e revisão para a Lua usando três chamadas reais (até seis com repetição). Não altera o banco nem usa os limites locais. Consome cota do provedor.
+
 As instruções ficam em `backend/src/tutorInstructions.js`: uma ou duas frases curtas, uma pergunta curiosa por vez e poucos emojis. Aceita fantasia e escrita aproximada. A IA deve reconhecer um detalhe fornecido pela pessoa, sem inventar por ela; “sim”, repetição ou simples troca de animal não contam automaticamente. Ao reconhecer a descoberta, celebra sem exigir outra tarefa.
 
-A interface mostra “Sua ideia” e “Um detalhe novo”. Enter ou a seta enviam; Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, é possível voltar à trilha ou continuar praticando sem novos XP. A prática mantém o campo aberto mesmo após outra descoberta; a seta do cabeçalho volta à trilha. Não existe botão separado de avaliação.
+A interface mostra “Sua ideia” e “Um detalhe novo”. Enter ou a seta enviam; Shift+Enter cria uma linha. Em erro, o rascunho volta ao campo. Após concluir, é possível voltar à trilha ou usar “Mude uma coisa” para revisar a mini-história. Resultados antigos sem história ainda oferecem “Continuar praticando”. A seta do cabeçalho volta à trilha. Não existe botão separado de avaliação.
 
 O servidor guarda as últimas 12 mensagens e o último resultado em memória por 30 minutos de inatividade, até 500 conversas. Reiniciar perde esse contexto, mas preserva XP e contadores no SQLite. Uma nova conversa começa pela ideia novamente.
 

@@ -38,7 +38,8 @@ npm --prefix frontend run dev
 - Importação única do progresso da versão anterior (localStorage).
 - Falhas de conexão permitem tentar novamente, sem mostrar conclusão antes da confirmação do servidor.
 - Reenvios da mesma mensagem já processada recuperam a resposta recente sem outra chamada ao Gemini, enquanto a conversa estiver em memória.
-- Confirmações simples e repetições não contam como detalhe novo; continuar praticando mantém o chat aberto sem novos XP.
+- Confirmações simples e repetições não contam como detalhe novo.
+- Mini-história com a ideia e o detalhe na mesma chamada da descoberta; “Mude uma coisa” revisa a criação e permite comparar antes e depois, sem novos XP. Histórias ficam temporariamente na conversa, ainda sem galeria.
 
 O cookie representa um navegador. Outro navegador, janela anônima ou remoção do cookie criam uma nova jornada. Use sempre o mesmo endereço: localhost e 127.0.0.1 têm cookies separados.
 

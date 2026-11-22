@@ -36,6 +36,14 @@ Dois envios podem bastar, sem limite pedagógico rígido de mensagens. Cada envi
 
 A recompensa de 40 XP acontece automaticamente uma única vez. É possível continuar praticando sem novos pontos. XP registra conclusão na sessão, não comprova aprendizagem individual de todos.
 
+## Ver o resultado e mudar uma coisa
+
+Depois de ideia e detalhe, Kodi cria uma mini-história de duas ou três frases na mesma resposta. A tela identifica a aventura como inventada. O objetivo é perceber que a contribuição orientou um resultado concreto: hamster e corrida devem aparecer quando essas foram as escolhas.
+
+Em “Mude uma coisa”, a pessoa pode escrever “na lua” ou “mais engraçado”. Kodi recebe a versão atual, mantém os elementos não alterados pelo pedido e mostra a nova história. Uma comparação opcional revela antes, instrução e depois. A descoberta é que uma nova instrução muda o resultado da IA. O modelo pode interpretar errado; comparar as versões também permite perceber isso.
+
+Cada tentativa de mudança usa uma chamada ao Gemini, sujeita aos limites e repetição por falha temporária. Não há novos XP nem uma nova etapa obrigatória na trilha. A galeria fica para uma entrega posterior; as histórias ainda expiram junto da conversa.
+
 ## Ligação com a próxima descoberta
 
 Na brincadeira, um animal pode ter poderes inventados. A atividade seguinte retoma a primeira ideia e até duas contribuições recentes da conversa concluída na mesma sessão e propõe uma nova fantasia: soltar estrelas pelo nariz. Os trechos têm até 100 caracteres cada; reticências sinalizam cortes. Esse poder é apresentado como uma proposta da atividade, nunca como algo que a pessoa teria dito. As três perguntas ensinam a imaginar, consultar um livro e corrigir a resposta. Não consome Gemini nem exige pesquisar fora da aplicação: o cenário fornece a informação consultada no livro.
