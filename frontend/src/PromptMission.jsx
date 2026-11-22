@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Circle, Pencil, Send } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
+import { storyChanges, writingParts } from './textAnnotations.js';
 
 const criteria = [['assunto', 'Sua ideia'], ['detalhe', 'Um detalhe novo']];
 const greeting = { role: 'assistant', text: 'Oi! Vamos imaginar um animal? 🐾 Pode ser de verdade ou inventado. Me conta sua ideia!' };
@@ -36,7 +37,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
       const response = await onEvaluate(text, action, retryMessage.current.id);
       retryMessage.current = null;
       setResult(response);
-      setMessages(previous => [...previous, { role: 'assistant', text: response.feedback.comentario,
+      setMessages(previous => [...previous.slice(0, -1), { ...previous.at(-1), corrections: response.feedback.correcoes || [] }, { role: 'assistant', text: response.feedback.comentario,
         ...(response.passed && response.feedback.historia ? { story: response.feedback.historia } : {}) }]);
       if (action === 'revise' && response.passed) { setEditingStory(false); setPracticing(false); }
     } catch (error) {
@@ -49,6 +50,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
     }
   }
 
+  const changes = result?.story?.previousText ? storyChanges(result.story.previousText, result.story.text) : null;
   return <main className="kodi-chat-screen">
     <section className="kodi-chat" aria-labelledby="chat-title">
       <header className="kodi-chat-header">
@@ -73,7 +75,8 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
         <p className="chat-demo-note">Demonstração acadêmica para adultos · Exemplos fictícios</p>
         {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}>
           {message.role === 'assistant' && <img className="chat-message-avatar" src={kodi} alt="" />}
-          <div className="chat-bubble"><span className="chat-author">{message.role === 'assistant' ? 'Kodi' : 'Você'}</span><p>{message.text}</p>
+          <div className="chat-bubble"><span className="chat-author">{message.role === 'assistant' ? 'Kodi' : 'Você'}</span><p>{writingParts(message.text, message.corrections).map((part, i) => part.suggestion ? <span key={i} className="writing-underline">{part.text}</span> : part.text)}</p>
+            {message.corrections?.length > 0 && <details className="writing-note"><summary>Dica de escrita do Kodi</summary>{message.corrections.map((item, i) => <div key={i}><p><span>{item.original}</span> → <strong>{item.sugestao}</strong></p><p>{item.explicacao}</p></div>)}<small>Uma sugestão para aprender. Sua ideia continua valendo!</small></details>}
             {message.story && <span className="story-receipt"><BookOpen size={15} aria-hidden="true" /> Uma nova versão da sua história</span>}
           </div>
         </div>)}
@@ -101,12 +104,13 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
           <div className="story-sheet-top"><BookOpen size={23} aria-hidden="true" /><span>Histórias do Kodilii</span></div>
           {result?.story ? <>
             <h2>Uma ideia.<br />Uma aventura.</h2>
-            <p className="story-sheet-text">{result.story.text}</p>
+            <p className="story-sheet-text">{changes ? changes.after.map((part, i) => part.changed && part.text.trim() ? <mark className="story-highlight" key={i}>{part.text}</mark> : part.text) : result.story.text}</p>
+            {changes && <p className="story-highlight-legend">Marca-texto: trechos novos ou alterados nesta versão.</p>}
             <div className="story-signature"><img src={kodi} alt="" /><span>Inventada por você e Kodi</span></div>
           </> : <div className="story-empty"><img src={kodi} alt="Kodi esperando sua ideia" /><h2>O começo é seu.</h2><p>Conte um animal e algo sobre ele. Sua história aparece aqui.</p></div>}
           <small className="story-fiction-note">Uma história de faz de conta.</small>
         </article>
-        {result?.story?.previousText && <details className="chat-story-comparison"><summary>O que você mudou?</summary><p><strong>Seu pedido:</strong> {result.story.change}</p><p><strong>Antes:</strong> {result.story.previousText}</p><p>A nova versão está na folha acima.</p></details>}
+        {changes && <details className="chat-story-comparison"><summary>O que você mudou?</summary><p><strong>Seu pedido:</strong> {result.story.change}</p><p><strong>Antes:</strong> {changes.before.map((part, i) => part.changed && part.text.trim() ? <del key={i}>{part.text}</del> : part.text)}</p><p>Riscado: o que saiu ou foi substituído. A nova versão está destacada na folha acima.</p></details>}
         {result?.story && <div className="studio-story-actions">
           <button className="start-button" disabled={busy || editingStory} onClick={() => { setPracticing(true); setEditingStory(true); requestAnimationFrame(() => input.current?.focus()); }}><Pencil size={18} />{editingStory ? 'Conte sua mudança ao Kodi' : 'Mude uma coisa'}</button>
           <button className="studio-back" disabled={busy} onClick={onExit}><ArrowLeft size={17} />Voltar à trilha</button>

@@ -12,6 +12,7 @@
   --studio-paper-ink: #352345;
   --studio-paper-muted: #695773;
   --studio-green: #9ed7b3;
+  --studio-highlight: #ffe28b;
   --studio-shadow: #0d0b1340;
   --studio-title: 'Fredoka', sans-serif;
 }
@@ -71,6 +72,14 @@
 .chat-story-comparison { border-radius: 0; padding: 18px 0; margin: 22px 0 0; border-block: 1px solid var(--studio-line); background: none; }
 .chat-story-comparison summary { color: var(--studio-ink); font-size: 14px; }
 .chat-story-comparison p { color: var(--studio-muted); font-size: 14px; }
+.story-highlight { background: var(--studio-highlight); color: var(--studio-paper-ink); border-radius: 3px; padding-block: 2px; }
+.story-highlight-legend { color: var(--studio-paper-muted); font-size: 12px; line-height: 1.6; margin-top: 20px; }
+.chat-story-comparison del { text-decoration-thickness: 2px; }
+.writing-underline { text-decoration: underline dotted var(--studio-yellow); text-underline-offset: 5px; }
+.writing-note { margin-top: 12px; border-top: 1px solid var(--studio-line); padding-top: 10px; font-size: 13px; }
+.writing-note summary { cursor: pointer; color: var(--studio-yellow); }
+.writing-note p { font-size: 13px; }
+.writing-note small { display: block; color: var(--studio-muted); margin-top: 8px; line-height: 1.5; }
 /* A trilha continua horizontal e sinuosa, com um espaço próprio. */
 .journey-screen, .journey-main { background: var(--studio-bg); }
 .journey-sidebar { background: var(--studio-surface); border-color: var(--studio-line); width: 220px; }
