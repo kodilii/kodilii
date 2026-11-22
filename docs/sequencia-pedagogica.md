@@ -38,6 +38,10 @@ A recompensa de 40 XP acontece automaticamente uma única vez. É possível cont
 
 ## Ver o resultado e mudar uma coisa
 
+Dicas opcionais de português aparecem junto da mensagem original, sem interromper a criação nem reduzir XP. Exemplo: “da → dá”, com uma explicação curta. Elas são sugestões do Kodi, podem errar e não servem como avaliação de alfabetização. O texto digitado continua visível; não se exige copiar a forma sugerida para avançar.
+
+Na revisão da história, marca-texto mostra o que entrou ou mudou e o texto riscado no “Antes” mostra o que saiu. Essas marcas permitem relacionar a nova instrução ao resultado, sem classificá-las como correções ortográficas.
+
 Depois de ideia e detalhe, Kodi cria uma mini-história de duas ou três frases na mesma resposta. A tela identifica a aventura como inventada. O objetivo é perceber que a contribuição orientou um resultado concreto: hamster e corrida devem aparecer quando essas foram as escolhas.
 
 Em “Mude uma coisa”, a pessoa pode escrever “na lua” ou “mais engraçado”. Kodi recebe a versão atual, mantém os elementos não alterados pelo pedido e mostra a nova história. Uma comparação opcional revela antes, instrução e depois. A descoberta é que uma nova instrução muda o resultado da IA. O modelo pode interpretar errado; comparar as versões também permite perceber isso.

@@ -21,4 +21,6 @@ Esta foi uma revisão documental de escopo limitado, não auditoria do código e
 
 ## Verificação visual
 
+A revisão de escrita acrescenta sublinhado pontilhado apenas no trecho com sugestão, com explicação recolhida em “Dica de escrita do Kodi”. A mensagem original permanece intacta. Na folha, marca-texto amarelo indica palavras novas ou alteradas; na versão anterior, texto riscado indica remoções. Legendas explicam as marcas sem depender só da cor. A comparação é calculada localmente e mostra diferenças textuais, não uma análise de erros. Esses estados também foram conferidos em 1440 px e 390 px com dados fictícios, sem transbordamento horizontal.
+
 Capturas locais com Chrome headless e dados fictícios isolados: ateliê com história, estado vazio e home em desktop; ateliê e home em 390 px. Não houve transbordamento horizontal da página; a trilha mantém sua própria rolagem. O botão de mudança foi acionado e o campo de texto recebeu foco. O navegador integrado estava indisponível, por isso a captura usou perfil temporário separado. A simulação visual não fez chamadas ao Gemini nem alterou o banco do usuário.

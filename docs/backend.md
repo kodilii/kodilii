@@ -90,6 +90,14 @@ Ao concluir a missão, a sessão mantém a primeira ideia e até duas contribui�
 
 ### Conversa e ajuda
 
+#### Dicas de escrita
+
+O Gemini devolve `correcoes` na mesma chamada: até duas sugestões com `original`, `sugestao` e `explicacao`. O servidor aceita apenas trechos exatos e únicos da mensagem atual, sem sobreposição ou recorte de parte de palavra. Descarta campos inválidos, sugestões duplicadas, trechos ausentes e itens em respostas fora do tema. Dicas inválidas não impedem a atividade. Original e sugestão têm limite de 80 caracteres; explicação, 180.
+
+As dicas acompanham a mensagem do usuário no histórico temporário e reaparecem na retomada. Não substituem o texto digitado, não participam da rubrica e não afetam XP. O modelo é orientado a não corrigir fantasia, oralidade, nomes inventados ou palavras soltas; isso não garante correção linguística de todas as sugestões.
+
+`node scripts/check-kodi-writing.js` faz duas chamadas reais (até quatro com repetição) com “Ele da pirueta” e “Ele quase voa”. Confere a sugestão de acento e a ausência de correção na frase já correta. Usa exemplos fictícios, não altera o banco e consome cota do provedor fora dos limites locais.
+
 #### Mini-história e mudança de instrução
 
 O Gemini retorna também `historia`: vazia enquanto falta uma contribuição; duas ou três frases quando reconhece ideia e detalhe. A criação vem na mesma chamada da descoberta. O cliente real rejeita uma descoberta sem história; o limite de validação é 800 caracteres, com orientação de até 500 ao modelo. A resposta é texto simples, sem HTML executável.

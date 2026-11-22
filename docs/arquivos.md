@@ -26,6 +26,8 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 | `frontend/src/studio.css` | Tokens e composição do ateliê: diálogo e folha separados, ações da história, home reorganizada e adaptação para celular. |
 | `frontend/src/Lesson.jsx` | Introdução, cenários de investigação, perguntas, seleção, feedback, novas tentativas e conclusão das lições objetivas. |
 | `frontend/src/PromptMission.jsx` | Chat com Kodi: histórico recente, missão, critérios, envio, estados de espera/erro e conclusão. |
+| `frontend/src/textAnnotations.js` | Compara palavras das duas versões e separa os trechos da mensagem com dica de escrita, preservando o texto. |
+| `frontend/src/textAnnotations.test.js` | Verifica comparação, acentos, repetições, espaços, emojis e preservação da mensagem original. |
 | `frontend/src/api.js` | Requisições com cookie, timeout, mensagens de erro e migração do progresso local para a sessão. |
 | `frontend/src/progress.js` | Normalização do progresso antigo e cálculo de estado das lições; a API é a autoridade do progresso atual. |
 | `frontend/src/api.test.js` | Verifica inicialização da sessão, confirmação do cookie, migração e falhas de comunicação. |
@@ -62,6 +64,8 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `backend/src/store.js` | Esquema e migrações SQLite até v4, correção objetiva, pré-requisitos, XP sem duplicação, limites de uso e níveis de ajuda. |
 | `backend/src/lessonContent.js` | Conteúdo pedagógico, perguntas, alternativas, dicas e gabaritos exclusivos do servidor. |
 | `backend/src/tutor.js` | Cliente Gemini, instruções pedagógicas, ajuda gradual, rubrica, validação de resposta estruturada e tratamento de falhas. |
+| `backend/src/writingSuggestions.js` | Filtra dicas para aceitar somente trechos exatos e únicos da mensagem atual, sem afetar a conclusão. |
+| `backend/test/writingSuggestions.test.js` | Verifica limites, campos inválidos, duplicatas e trechos inexistentes ou ambíguos. |
 | `backend/src/tutorInstructions.js` | Tom amigável com emojis, fantasia e escrita aproximada; reconhecimento de ideia e detalhe novo, segurança e ajuda gradual. |
 | `backend/test/api.test.js` | Testes HTTP de sessão, isolamento, correção, progressão, persistência, missão e limites. |
 | `backend/test/missionLogic.test.js` | Testa conclusões indevidas do modelo, memória da ideia inicial e corte seguro de trechos com emojis. |
@@ -75,6 +79,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `scripts/dev.js` | Inicia frontend e backend juntos e encerra os dois quando o processo é interrompido. |
 | `scripts/check-gemini.js` | Diagnostica configuração com exemplo fictício e imprime apenas status HTTP e feedback, nunca a chave. Consome uma chamada real, no máximo duas em falha temporária. |
 | `scripts/check-kodi-stories.js` | Verifica criação e revisão de mini-história com três chamadas reais (até seis com repetição), sem alterar o progresso. |
+| `scripts/check-kodi-writing.js` | Verifica com Gemini uma sugestão de acento e uma frase sem erro; duas chamadas reais, até quatro com repetição. |
 | `docs/backend.md` | Contrato da API, persistência, migrações, configuração Gemini, limites, ajuda gradual e backup. |
 | `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
