@@ -11,6 +11,8 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
   const [result, setResult] = useState(initialResult);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [practicing, setPracticing] = useState(false);
+  const retryMessage = useRef(null);
   const pending = useRef(false);
   const transcript = useRef(null);
   const input = useRef(null);
@@ -21,14 +23,16 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
 
   async function submit(event) {
     event.preventDefault();
-    if (pending.current || prompt.trim().length < 2 || result?.passed) return;
+    if (pending.current || prompt.trim().length < 2 || (result?.passed && !practicing)) return;
     const text = prompt.trim();
+    if (retryMessage.current?.text !== text) retryMessage.current = { text, id: crypto.randomUUID() };
     pending.current = true;
     setBusy(true); setError('');
     setMessages(previous => [...previous, { role: 'user', text }]);
     setPrompt('');
     try {
-      const response = await onEvaluate(text, 'chat');
+      const response = await onEvaluate(text, 'chat', retryMessage.current.id);
+      retryMessage.current = null;
       setResult(response);
       setMessages(previous => [...previous, { role: 'assistant', text: response.feedback.comentario }]);
     } catch (error) {
@@ -65,11 +69,11 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
           <div className="chat-bubble"><span className="chat-author">{message.role === 'assistant' ? 'Kodi' : 'Você'}</span><p>{message.text}</p></div>
         </div>)}
         {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodi} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span> Kodi está pensando…</div></div>}
-        {result?.passed && <div className="chat-success"><Check size={21} /><div><strong>Sua ideia ganhou um detalhe!</strong><p>{result.awardedXp ? `+${result.awardedXp} XP pela sua descoberta.` : 'Mais uma descoberta! Seus XP já estão guardados.'}</p></div></div>}
+        {result?.passed && !practicing && <div className="chat-success"><Check size={21} /><div><strong>Sua ideia ganhou um detalhe!</strong><p>{result.awardedXp ? `+${result.awardedXp} XP pela sua descoberta.` : 'Mais uma descoberta! Seus XP já estão guardados.'}</p></div></div>}
       </div>
       <footer className="chat-composer-area">
         {error && <p role="alert" className="connection-error">{error} Sua mensagem está abaixo para tentar novamente.</p>}
-        {result?.passed ? <div className="chat-completion-actions"><button className="start-button chat-return" onClick={onExit}>Voltar à trilha <ArrowLeft size={18} /></button><button className="chat-practice" onClick={() => { setResult(previous => ({ ...previous, passed: false })); requestAnimationFrame(() => input.current?.focus()); }}>Continuar praticando</button></div> : <form onSubmit={submit}>
+        {result?.passed && !practicing ? <div className="chat-completion-actions"><button className="start-button chat-return" onClick={onExit}>Voltar à trilha <ArrowLeft size={18} /></button><button className="chat-practice" onClick={() => { setPracticing(true); requestAnimationFrame(() => input.current?.focus()); }}>Continuar praticando</button></div> : <form onSubmit={submit}>
           <label className="sr-only" htmlFor="mission-prompt">Mensagem para o Kodi</label>
           <div className="chat-composer">
             <textarea ref={input} id="mission-prompt" value={prompt} minLength={2} maxLength={600} required rows={2}
