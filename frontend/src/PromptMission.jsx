@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Circle, Send, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Circle, Pencil, Send } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 
 const criteria = [['assunto', 'Sua ideia'], ['detalhe', 'Um detalhe novo']];
@@ -54,8 +54,8 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
       <header className="kodi-chat-header">
         <button className="journey-back" onClick={onExit} disabled={busy} aria-label="Voltar à trilha"><ArrowLeft size={22} /></button>
         <div className="kodi-chat-avatar"><img src={kodi} alt="" /></div>
-        <div className="kodi-chat-identity"><h1 id="chat-title">Kodi <Sparkles size={17} aria-hidden="true" /></h1><span>Seu parceiro de descobertas</span></div>
-        <span className="chat-unit">UNIDADE 2</span>
+        <div className="kodi-chat-identity"><h1 id="chat-title">Ateliê do Kodi</h1><span>Um lugar para suas ideias</span></div>
+        <span className="chat-unit">Unidade 2 · Criar</span>
       </header>
       <div className="chat-mission-brief">
         <div><span className="question-kicker">NOSSA MISSÃO</span><h2>{editingStory ? 'Mude uma coisa' : 'Uma ideia cheia de detalhes'}</h2><p>{editingStory ? 'O que você quer mudar na sua história? Pode escrever pouquinho.' : 'Conte sua ideia e descubra mais um detalhe com o Kodi.'}</p></div>
@@ -66,21 +66,22 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
           })}
         </ul>
       </div>
+      <div className="studio-workspace">
+      <div className="studio-dialogue">
+      <div className="studio-section-label"><span>Converse com o Kodi</span><span>01</span></div>
       <div className="chat-transcript" ref={transcript} role="log" aria-label="Conversa com o Kodi" aria-live="polite" aria-relevant="additions" tabIndex={0}>
         <p className="chat-demo-note">Demonstração acadêmica para adultos · Exemplos fictícios</p>
         {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}>
           {message.role === 'assistant' && <img className="chat-message-avatar" src={kodi} alt="" />}
           <div className="chat-bubble"><span className="chat-author">{message.role === 'assistant' ? 'Kodi' : 'Você'}</span><p>{message.text}</p>
-            {message.story && <section className="chat-story" aria-label="História inventada"><strong>Nossa mini-história</strong><p>{message.story}</p><small>Uma aventura inventada com sua ideia.</small></section>}
+            {message.story && <span className="story-receipt"><BookOpen size={15} aria-hidden="true" /> Uma nova versão da sua história</span>}
           </div>
         </div>)}
         {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodi} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span> Kodi está pensando…</div></div>}
-        {result?.story?.previousText && result.action === 'revise' && <details className="chat-story-comparison"><summary>O que mudou na história?</summary><p><strong>Você pediu:</strong> {result.story.change}</p><p><strong>Antes:</strong> {result.story.previousText}</p><p><strong>Depois:</strong> {result.story.text}</p><p>Uma nova instrução ajudou a IA a mudar o resultado.</p></details>}
-        {result?.passed && !practicing && <div className="chat-success"><Check size={21} /><div><strong>{result.action === 'revise' ? 'Sua instrução mudou a história!' : 'Sua ideia ganhou um detalhe!'}</strong><p>{result.awardedXp ? `+${result.awardedXp} XP pela sua descoberta.` : 'Mais uma descoberta! Seus XP já estão guardados.'}</p></div></div>}
       </div>
       <footer className="chat-composer-area">
         {error && <p role="alert" className="connection-error">{error} Sua mensagem está abaixo para tentar novamente.</p>}
-        {result?.passed && !practicing ? <div className="chat-completion-actions"><button className="start-button chat-return" onClick={onExit}>Voltar à trilha <ArrowLeft size={18} /></button><button className="chat-practice" onClick={() => { setPracticing(true); setEditingStory(Boolean(result.story)); requestAnimationFrame(() => input.current?.focus()); }}>{result.story ? 'Mude uma coisa' : 'Continuar praticando'}</button></div> : <form onSubmit={submit}>
+        {result?.passed && !practicing ? <div className="studio-conversation-done"><Check size={18} /><p>{result.story ? 'Sua ideia virou uma história. Vamos ler?' : 'Você fez uma descoberta!'}</p>{!result.story && <button className="chat-practice" onClick={() => setPracticing(true)}>Continuar praticando</button>}</div> : <form onSubmit={submit}>
           <label className="sr-only" htmlFor="mission-prompt">Mensagem para o Kodi</label>
           <div className="chat-composer">
             <textarea ref={input} id="mission-prompt" value={prompt} minLength={2} maxLength={600} required rows={2}
@@ -92,8 +93,27 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
           <div className="chat-evaluate-row"><span>Pode escrever pouquinho. O Kodi conversa com você!</span></div>
           <div className="chat-input-help" id="chat-input-help"><span>Enter envia · Shift + Enter pula linha · Sem dados pessoais</span><span>{prompt.length}/600</span></div>
         </form>}
-        <p className="chat-footer-note">Kodi dá pistas. A descoberta é sua.</p>
       </footer>
+      </div>
+      <aside className="studio-creation" aria-label="Sua criação">
+        <div className="studio-section-label"><span>Sua criação</span><span>02</span></div>
+        <article className={`story-sheet ${result?.story ? 'has-story' : ''}`} aria-live="polite">
+          <div className="story-sheet-top"><BookOpen size={23} aria-hidden="true" /><span>Histórias do Kodilii</span></div>
+          {result?.story ? <>
+            <h2>Uma ideia.<br />Uma aventura.</h2>
+            <p className="story-sheet-text">{result.story.text}</p>
+            <div className="story-signature"><img src={kodi} alt="" /><span>Inventada por você e Kodi</span></div>
+          </> : <div className="story-empty"><img src={kodi} alt="Kodi esperando sua ideia" /><h2>O começo é seu.</h2><p>Conte um animal e algo sobre ele. Sua história aparece aqui.</p></div>}
+          <small className="story-fiction-note">Uma história de faz de conta.</small>
+        </article>
+        {result?.story?.previousText && <details className="chat-story-comparison"><summary>O que você mudou?</summary><p><strong>Seu pedido:</strong> {result.story.change}</p><p><strong>Antes:</strong> {result.story.previousText}</p><p>A nova versão está na folha acima.</p></details>}
+        {result?.story && <div className="studio-story-actions">
+          <button className="start-button" disabled={busy || editingStory} onClick={() => { setPracticing(true); setEditingStory(true); requestAnimationFrame(() => input.current?.focus()); }}><Pencil size={18} />{editingStory ? 'Conte sua mudança ao Kodi' : 'Mude uma coisa'}</button>
+          <button className="studio-back" disabled={busy} onClick={onExit}><ArrowLeft size={17} />Voltar à trilha</button>
+        </div>}
+        {result?.passed && <p className="studio-reward"><Check size={16} />{result.awardedXp ? `+${result.awardedXp} XP · Descoberta concluída` : 'Descoberta concluída · XP já guardados'}</p>}
+      </aside>
+      </div>
     </section>
   </main>;
 }
