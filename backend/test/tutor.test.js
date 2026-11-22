@@ -137,6 +137,13 @@ test('cliente Gemini trata erros, bloqueios e JSON inválido sem expor chave', a
   }
 });
 
+test('história inválida ou ausente numa descoberta é rejeitada sem expor o provedor', async () => {
+  for (const historia of [undefined, '', 123, 'x'.repeat(801)]) {
+    const tutor = createTutor({ apiKey: 'test-secret', fetchImpl: async () => Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({ emTema: true, assunto: true, detalhe: true, comentario: 'Pronto!', historia }) }] } }] }) });
+    await assert.rejects(tutor('ele corre'), { status: 502 });
+  }
+});
+
 test('recompensa da missão é idempotente e não depende de nova chamada Gemini', () => {
   const store = createStore(':memory:');
   try {

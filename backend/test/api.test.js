@@ -170,6 +170,56 @@ test('aprovação excessiva do modelo não transforma confirmação ou repetiç�
   } finally { await app.close(); }
 });
 
+test('cria mini-história e revisa a versão do servidor sem XP ou chamadas duplicadas', async t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const original = 'O hamster correu pelo jardim. Encontrou uma flor brilhante.';
+  const revised = 'O hamster correu pela Lua. Encontrou uma pedra brilhante.';
+  let calls = 0;
+  const app = await start(undefined, { tutor: async (prompt, context) => {
+    calls++;
+    if (context.action === 'revise') {
+      assert.equal(context.story.text, original);
+      if (prompt === 'pedido perigoso') return { emTema: false, assunto: true, detalhe: true, comentario: 'Vamos tentar uma ideia segura?', historia: 'Não deve aparecer.' };
+      return { emTema: true, assunto: true, detalhe: true, comentario: 'Agora a aventura acontece na Lua!', historia: revised };
+    }
+    return { emTema: true, assunto: true, detalhe: calls > 1, comentario: 'Sua ideia virou uma aventura!', historia: calls > 1 ? original : '' };
+  } });
+  try {
+    const client = app.client();
+    await client.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await client.call('/missions/prompt', { prompt: 'na lua', action: 'revise', story: original })).status, 409);
+    assert.equal(calls, 0);
+    await client.call('/missions/prompt', { prompt: 'hamster' });
+    now += 11000;
+    const created = (await client.call('/missions/prompt', { prompt: 'ele corre' })).body;
+    assert.equal(created.story.text, original);
+    assert.equal(created.awardedXp, 40);
+    now += 11000;
+    const refused = (await client.call('/missions/prompt', { prompt: 'pedido perigoso', action: 'revise' })).body;
+    assert.equal(refused.story.text, original);
+    assert.equal(refused.feedback.historia, '');
+    now += 11000;
+    const request = { prompt: 'na lua', action: 'revise', requestId: 'revisao-001', story: 'Conteúdo adulterado' };
+    const changed = (await client.call('/missions/prompt', request)).body;
+    assert.equal(changed.story.text, revised);
+    assert.equal(changed.story.previousText, original);
+    assert.equal(changed.story.change, 'na lua');
+    assert.equal(changed.awardedXp, 0);
+    assert.equal(changed.progress.xp, 160);
+    assert.equal((await client.call('/missions/prompt', request)).body.story.text, revised);
+    assert.equal(calls, 4);
+    const reopened = (await client.call('/missions/prompt')).body;
+    assert.equal(reopened.lastResult.story.text, revised);
+    assert.equal(reopened.history.at(-1).story, revised);
+    const other = app.client();
+    await other.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    assert.equal((await other.call('/missions/prompt', request)).status, 409);
+    now += 1800001;
+    assert.equal((await client.call('/missions/prompt', { prompt: 'no mar', action: 'revise' })).status, 409);
+  } finally { await app.close(); }
+});
+
 async function solve(client, id) {
   const lesson = lessonContent[id];
   for (let index = 0; index < lesson.questions.length; index++) {
