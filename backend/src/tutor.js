@@ -30,6 +30,7 @@ export function validateFeedback(value) {
   if (value.historia !== undefined && (typeof value.historia !== 'string' || value.historia.length > 800))
     fail(502, 'O Kodi não conseguiu organizar a história. Tente novamente.');
   return { ...Object.fromEntries(['emTema', ...criteria, 'comentario'].map(key => [key, value[key]])),
+    ...(Array.isArray(value.correcoes) ? { correcoes: value.correcoes } : {}),
     ...(value.historia !== undefined ? { historia: value.historia.trim() } : {}) };
 }
 
@@ -48,7 +49,10 @@ export function createTutor({ apiKey, model = 'gemini-3.1-flash-lite', fetchImpl
           generationConfig: { temperature: 0.5, maxOutputTokens: 900, responseMimeType: 'application/json',
             responseSchema: { type: 'OBJECT', properties: {
               emTema: { type: 'BOOLEAN' }, assunto: { type: 'BOOLEAN' }, detalhe: { type: 'BOOLEAN' }, comentario: { type: 'STRING' }, historia: { type: 'STRING' },
-            }, required: ['emTema', ...criteria, 'comentario', 'historia'] } },
+              correcoes: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+                original: { type: 'STRING' }, sugestao: { type: 'STRING' }, explicacao: { type: 'STRING' },
+              }, required: ['original', 'sugestao', 'explicacao'] } },
+            }, required: ['emTema', ...criteria, 'comentario', 'historia', 'correcoes'] } },
         }),
       }, fetchImpl, pause, onRetry);
     } catch (error) {

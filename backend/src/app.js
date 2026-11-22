@@ -4,6 +4,7 @@ import { createStore, fail } from './store.js';
 import { catalog } from '../../shared/catalog.js';
 import { createTutor, validatePrompt, validateFeedback } from './tutor.js';
 import { guardDiscovery, rememberIdea, discoveryExcerpt } from './missionLogic.js';
+import { writingSuggestions } from './writingSuggestions.js';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cookieName = 'kodilii_session';
@@ -96,6 +97,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         finally { chat.pending = false; }
         const hadIdea = Boolean(chat.ideas?.length);
         feedback = guardDiscovery(prompt, feedback, chat.messages, hadIdea);
+        feedback.correcoes = feedback.emTema ? writingSuggestions(feedback.correcoes, prompt) : [];
         const passed = feedback.emTema && feedback.assunto && feedback.detalhe;
         if (action === 'revise' && passed && (!feedback.historia || feedback.historia === chat.story.text))
           fail(502, 'O Kodi não conseguiu mudar a história. Tente novamente.');
@@ -109,7 +111,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
           if (passed) chat.discovery = [...chat.ideas];
         }
         if (hadIdea && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
-        chat.messages.push({ role: 'user', text: prompt }, { role: 'assistant', text: feedback.comentario,
+        chat.messages.push({ role: 'user', text: prompt, corrections: feedback.correcoes }, { role: 'assistant', text: feedback.comentario,
           ...(passed && feedback.historia ? { story: feedback.historia } : {}) });
         chat.messages = chat.messages.slice(-12);
         const result = passed && action !== 'revise' ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };
