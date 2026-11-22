@@ -1,0 +1,24 @@
+# Direção visual do Kodilii
+
+## Ateliê e trilha
+
+A identidade mantém Kodi, Fredoka/Nunito e roxo escuro com amarelo. A conversa e o resultado têm lugares distintos: diálogo à esquerda e folha de criação à direita em telas grandes. No celular, as áreas ficam em sequência. A folha lavanda clara dá contraste à leitura sem transformar toda a aplicação em tema claro.
+
+O conteúdo gerado não fica mais aninhado em cartões dentro de balões. A última história aparece na folha; a comparação anterior fica recolhida abaixo dela. Mudar a história é a ação principal, e voltar à trilha é secundária. O aviso acadêmico permanece na conversa. Os dados, limites e chamadas ao Gemini não mudaram.
+
+A home preserva a sidebar e a trilha horizontal sinuosa. O mascote recebe espaço na abertura, a unidade 1 ganha uma área delimitada e criar/conferir ficam lado a lado na unidade 2, empilhadas no celular. O progresso vem da API, sem métricas decorativas. A trilha aceita foco de teclado e possui indicação de deslize em telas pequenas.
+
+`frontend/src/studio.css` concentra tokens e estilos dessa revisão, carregados após os estilos existentes. `PromptMission.jsx` organiza conversa, folha, comparação e ações. `App.jsx` organiza a home. Não foram adicionadas dependências ou animações do mascote.
+
+## Referências e avaliação de instalação
+
+Foram consultados os repositórios indicados pelo usuário:
+
+- [Impeccable](https://github.com/pbakaus/impeccable/tree/b49177d32788f2dc585c42831d845dacf1ebed2c), versão consultada `b49177d`: instruções de entrada descrevem launcher que executa ou baixa binário, além de hooks opcionais.
+- [Hallmark](https://github.com/Nutlope/hallmark/tree/04977e15f3dfd6ee4b74c887dac3eb52665d6c92), versão consultada `04977e1`: instruções de entrada e referências de redesign, direção própria e gênero lúdico; o workflow completo depende de scripts de geração, inspeção e captura.
+
+Esta foi uma revisão documental de escopo limitado, não auditoria do código executável nem garantia de segurança. Nenhuma das duas skills foi instalada, nenhum launcher/script externo executado e nenhum acesso a credenciais concedido. As referências ajudaram a avaliar hierarquia, identidade e excesso de cartões; o código visual foi escrito no projeto. A skill local `skill-installer` foi lida para orientar a avaliação de instalação.
+
+## Verificação visual
+
+Capturas locais com Chrome headless e dados fictícios isolados: ateliê com história, estado vazio e home em desktop; ateliê e home em 390 px. Não houve transbordamento horizontal da página; a trilha mantém sua própria rolagem. O botão de mudança foi acionado e o campo de texto recebeu foco. O navegador integrado estava indisponível, por isso a captura usou perfil temporário separado. A simulação visual não fez chamadas ao Gemini nem alterou o banco do usuário.

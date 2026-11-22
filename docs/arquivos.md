@@ -23,6 +23,7 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 | `frontend/src/main.jsx` | Monta o React em StrictMode e carrega o CSS global. |
 | `frontend/src/App.jsx` | Tela inicial, sidebar, trilha horizontal, unidade 2, navegação e estado do progresso recebido da API. |
 | `frontend/src/styles.css` | Tema escuro roxo/amarelo, tipografia, responsividade e estilos de trilha, exercícios e chat. |
+| `frontend/src/studio.css` | Tokens e composição do ateliê: diálogo e folha separados, ações da história, home reorganizada e adaptação para celular. |
 | `frontend/src/Lesson.jsx` | Introdução, cenários de investigação, perguntas, seleção, feedback, novas tentativas e conclusão das lições objetivas. |
 | `frontend/src/PromptMission.jsx` | Chat com Kodi: histórico recente, missão, critérios, envio, estados de espera/erro e conclusão. |
 | `frontend/src/api.js` | Requisições com cookie, timeout, mensagens de erro e migração do progresso local para a sessão. |
@@ -77,6 +78,7 @@ Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `masc
 | `docs/backend.md` | Contrato da API, persistência, migrações, configuração Gemini, limites, ajuda gradual e backup. |
 | `docs/leraquicodex.md` | Anotação original sobre as imagens, preservada como contexto do projeto. |
 | `docs/arquivos.md` | Este inventário, com a responsabilidade de cada arquivo. |
+| `docs/design.md` | Direção visual, referências consultadas, limites da avaliação de skills e verificação em desktop/celular. |
 | `docs/apresentacao.md` | Preparação, roteiro de demonstração e tratamento de falhas durante a apresentação acadêmica. |
 | `docs/sequencia-pedagogica.md` | Objetivos das seis etapas para uso coletivo, discussão oral, rubrica de observação, uso pontual de IA e limites da proposta. |
 | `scripts/check-kodi-conversation.js` | Diagnóstico real de ideia, confirmação sem detalhe, escrita aproximada e tentativa de manipulação; quatro chamadas, até oito com repetições. `--collective` usa duas, até quatro com repetições. Não altera o banco. |
