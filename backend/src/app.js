@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createStore, fail } from './store.js';
 import { catalog } from '../../shared/catalog.js';
 import { createTutor, validatePrompt, validateFeedback } from './tutor.js';
+import { guardDiscovery, rememberIdea, discoveryExcerpt } from './missionLogic.js';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cookieName = 'kodilii_session';
@@ -77,6 +78,14 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         // Aceita a ação antiga, mas ambas usam a descoberta na conversa.
         const action = input.action ?? 'chat';
         if (!['chat', 'evaluate'].includes(action)) fail(400, 'Ação de conversa inválida.');
+        const requestId = input.requestId;
+        if (requestId !== undefined && (typeof requestId !== 'string' || !/^[a-zA-Z0-9-]{8,80}$/.test(requestId)))
+          fail(400, 'Identificador de mensagem inválido.');
+        const previous = chat.receipts?.get(requestId);
+        if (previous) {
+          if (previous.prompt !== prompt || previous.action !== action) fail(409, 'Esta mensagem já foi enviada com outro conteúdo.');
+          return send(200, { ...previous.result, awardedXp: 0, progress: store.progress(visitor) });
+        }
         if (chat.pending) fail(409, 'O Kodi ainda está respondendo. Aguarde um instante.');
         store.reserveTutor(visitor);
         chat.pending = true;
@@ -84,11 +93,11 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         try { feedback = validateFeedback(await tutor(prompt, { ...store.tutorGuidance(visitor), history: chat.messages, action,
           onRetry: () => store.reserveTutor(visitor, { retry: true }) })); }
         finally { chat.pending = false; }
-        const hadIdea = Boolean(chat.lastResult?.feedback.emTema && chat.lastResult.feedback.assunto);
-        if (!hadIdea) feedback.detalhe = false;
+        const hadIdea = Boolean(chat.ideas?.length);
+        feedback = guardDiscovery(prompt, feedback, chat.messages, hadIdea);
         const passed = feedback.emTema && feedback.assunto && feedback.detalhe;
         if (feedback.emTema && feedback.assunto) {
-          chat.ideas = [...(chat.ideas ?? []), prompt].slice(-3);
+          chat.ideas = rememberIdea(chat.ideas ?? [], prompt);
           if (passed) chat.discovery = [...chat.ideas];
         }
         if (hadIdea && !passed && feedback.emTema) store.recordDifficulty(visitor, hash(prompt.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
@@ -96,6 +105,11 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         chat.messages = chat.messages.slice(-12);
         const result = passed ? store.completeMission(visitor) : { progress: store.progress(visitor), awardedXp: 0 };
         chat.lastResult = { feedback, passed, action, ...result };
+        if (requestId) {
+          chat.receipts ??= new Map();
+          chat.receipts.set(requestId, { prompt, action, result: chat.lastResult });
+          if (chat.receipts.size > 6) chat.receipts.delete(chat.receipts.keys().next().value);
+        }
         return send(200, chat.lastResult);
       }
       const match = path.match(/^\/api\/lessons\/([1-46])(?:\/(answers|complete))?$/);
@@ -109,7 +123,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
               lesson.intro = ['Vamos continuar a partir da sua conversa com o Kodi!', ...lesson.intro.slice(1)];
               lesson.questions = lesson.questions.map((question, index) => index === 0 ? {
                 ...question,
-                context: `Você contou ao Kodi: ${discovery.map(text => `“${text}”`).join(' · ')}. Agora vamos brincar de imaginar esse animal soltando estrelas pelo nariz!`,
+                context: `Você contou ao Kodi: ${discoveryExcerpt(discovery)}. Agora vamos brincar de imaginar esse animal soltando estrelas pelo nariz!`,
               } : question);
             }
           }
