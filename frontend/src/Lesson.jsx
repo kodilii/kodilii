@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Lightbulb, Trophy } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Lightbulb, Search, Trophy } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 
 export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
@@ -15,6 +15,8 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
   const [result, setResult] = useState(null);
   const { questions } = lesson;
   const question = questions[index];
+  const investigation = lesson.id === 6;
+  const answeredCount = stage === 'finished' ? questions.length : index + (feedback === 'correct' ? 1 : 0);
 
   useEffect(() => { titleRef.current?.focus(); }, [stage, index]);
 
@@ -50,23 +52,35 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
   }
 
   return (
-    <main className="lesson-screen">
+    <main className={`lesson-screen ${investigation ? 'investigation-screen' : ''}`}>
       <header className="lesson-top">
         <button className="journey-back" disabled={busy} onClick={onExit} aria-label="Voltar à trilha"><ArrowLeft /></button>
-        <progress max={questions.length} value={stage === 'finished' ? questions.length : index} aria-label="Progresso da lição" />
-        <span>{stage === 'finished' ? questions.length : index} / {questions.length}</span>
+        {investigation && <div className="investigation-identity"><img src={kodi} alt="" /><div><strong>Descobertas com Kodi</strong><span>Unidade 2 · Conferir</span></div></div>}
+        <progress max={questions.length} value={answeredCount} aria-label="Progresso da lição" />
+        <span>{answeredCount} / {questions.length}</span>
       </header>
+      {investigation && <ol className="investigation-steps" aria-label="Etapas da investigação">{['Imaginar', 'Conferir', 'Corrigir'].map((label, step) => <li key={label} className={step < answeredCount ? 'is-complete' : ''} aria-current={stage !== 'finished' && step === index ? 'step' : undefined}><span>{step < answeredCount ? <Check size={16} aria-hidden="true" /> : step + 1}</span>{label}</li>)}</ol>}
       <section className="lesson-body">
         {error && <p className="connection-error" role="alert">{error} Sua resposta continua aqui.</p>}
-        {stage === 'intro' && <>
+        {stage === 'intro' && <div className="lesson-introduction">
+          <div className="lesson-intro-art">
           <img className="lesson-kodi" src={kodi} alt="Kodi com seu tablet" />
+          {investigation && <span>Vamos olhar mais de perto?</span>}
+          </div>
+          <div className="lesson-intro-copy">
           <h1 tabIndex={-1} ref={titleRef}>{lesson.title}</h1>
           {lesson.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           <button className="start-button" onClick={() => setStage('questions')}>Vamos descobrir!</button>
-        </>}
-        {stage === 'questions' && <>
+          </div>
+        </div>}
+        {stage === 'questions' && <div className="lesson-question-layout">
+          <div className="lesson-situation">
           <div className="question-kicker">DESCOBERTA {index + 1} DE {questions.length}</div>
-          {question.context && <aside className="lesson-evidence" aria-label="Situação para investigar"><span>CENÁRIO DA ATIVIDADE</span><p>{question.context}</p></aside>}
+          {question.context && <aside className="lesson-evidence" aria-label="Situação para investigar">{investigation && <BookOpen size={26} aria-hidden="true" />}<span>{investigation ? 'Nossa investigação' : 'CENÁRIO DA ATIVIDADE'}</span><p>{question.context}</p>{investigation && <small>Um exemplo para pensar com o Kodi.</small>}</aside>}
+          {investigation && <div className="investigation-companion"><img src={kodi} alt="" /><p>Observe a situação.<br />Depois, escolha sua resposta.</p></div>}
+          </div>
+          <div className="lesson-answer-area">
+          {investigation && <span className="investigation-prompt-label"><Search size={16} aria-hidden="true" />Sua vez de descobrir</span>}
           <h1 tabIndex={-1} ref={titleRef}>{question.title}</h1>
           <fieldset className="lesson-options" disabled={busy || feedback !== null}>
             <legend>Escolha uma resposta</legend>
@@ -86,8 +100,9 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
           {feedback === null && <button className="start-button" disabled={busy || selected === null} onClick={checkAnswer}>{busy ? 'Conferindo…' : 'Conferir resposta'}</button>}
           {feedback === 'retry' && <button className="start-button" onClick={() => { setFeedback(null); setSelected(null); }}>Tentar de novo</button>}
           {feedback === 'correct' && <button className="start-button" disabled={busy} onClick={advance}>{busy ? 'Salvando…' : index === questions.length - 1 ? 'Concluir lição' : 'Próxima pergunta'}</button>}
-        </>}
-        {stage === 'finished' && <>
+          </div>
+        </div>}
+        {stage === 'finished' && <div className="lesson-finished">
           <Trophy className="lesson-trophy" size={64} aria-hidden="true" />
           <h1 ref={titleRef} tabIndex={-1}>{lesson.id === 4 ? 'Você concluiu sua primeira trilha!' : lesson.id === 6 ? 'Investigação concluída!' : 'Você fez uma nova descoberta!'}</h1>
           <p>{result.awardedXp === 0
@@ -97,7 +112,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
               : `+${result.awardedXp} XP! Você concluiu esta etapa e agora tem ${result.progress.xp} XP na jornada!`}</p>
           <p>{lesson.summary}</p>
           <button className="start-button" onClick={onExit}>Voltar à trilha</button>
-        </>}
+        </div>}
       </section>
     </main>
   );

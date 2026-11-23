@@ -149,3 +149,67 @@
 @media (prefers-reduced-motion: reduce) {
   .kodi-chat *, .journey-screen * { animation: none; transition: none; scroll-behavior: auto; }
 }
+
+/* Última descoberta: situação na folha, decisão ao lado. */
+.investigation-screen { background: var(--studio-bg); padding: 24px 32px 48px; }
+.investigation-screen .lesson-top { max-width: 1280px; padding-bottom: 20px; border-bottom: 1px solid var(--studio-line); }
+.investigation-identity { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 0; }
+.investigation-identity img { width: 50px; height: 54px; object-fit: contain; }
+.investigation-identity strong { display: block; font: 500 25px var(--studio-title); }
+.investigation-identity span { display: block; color: var(--studio-muted); font-size: 13px; margin-top: 4px; }
+.investigation-screen .lesson-top progress { flex: 0 1 180px; accent-color: var(--studio-yellow); }
+.investigation-steps { display: flex; gap: 32px; max-width: 1280px; margin: 24px auto 36px; padding: 0; list-style: none; }
+.investigation-steps li { display: flex; gap: 9px; align-items: center; color: var(--studio-muted); font-size: 14px; }
+.investigation-steps li > span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--studio-line); border-radius: 50%; }
+.investigation-steps li[aria-current] { color: var(--studio-yellow); }
+.investigation-steps li[aria-current] > span { border-color: var(--studio-yellow); }
+.investigation-steps .is-complete { color: var(--studio-green); }
+.investigation-screen .lesson-body { max-width: 1280px; margin: 0 auto; }
+.investigation-screen .lesson-introduction { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; gap: 64px; padding: 36px 40px; }
+.investigation-screen .lesson-intro-art { background: var(--studio-paper); color: var(--studio-paper-ink); border-radius: 8px 28px 28px 8px; padding: 40px; text-align: center; box-shadow: 5px 5px 0 var(--studio-line); }
+.investigation-screen .lesson-kodi { height: 260px; }
+.investigation-screen .lesson-intro-art > span { display: block; margin-top: 18px; font: 500 24px var(--studio-title); }
+.investigation-screen .lesson-intro-copy h1 { font-size: clamp(32px, 4vw, 46px); margin-top: 0; }
+.investigation-screen .lesson-body p { color: var(--studio-muted); }
+.investigation-screen .lesson-question-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.investigation-screen .question-kicker { font-size: 12px; color: var(--studio-muted); letter-spacing: .04em; }
+.investigation-screen .lesson-evidence { display: block; background: var(--studio-paper); color: var(--studio-paper-ink); border: 0; border-radius: 8px 28px 28px 8px; padding: 32px; margin: 18px 0 24px; box-shadow: 5px 5px 0 var(--studio-line); }
+.investigation-screen .lesson-evidence > svg { vertical-align: middle; margin-right: 12px; }
+.investigation-screen .lesson-evidence > span { font-size: 14px; letter-spacing: 0; color: var(--studio-paper-muted); font-weight: 700; }
+.investigation-screen .lesson-evidence p { font-size: 21px; color: var(--studio-paper-ink); line-height: 1.8; margin: 28px 0; }
+.investigation-screen .lesson-evidence small { color: var(--studio-paper-muted); font-size: 12px; }
+.investigation-companion { display: flex; gap: 16px; align-items: center; }
+.investigation-companion img { width: 64px; height: 80px; object-fit: contain; }
+.investigation-screen .investigation-companion p { font-size: 14px; line-height: 1.7; margin: 0; }
+.investigation-prompt-label { display: flex; align-items: center; gap: 8px; color: var(--studio-purple); font-size: 13px; }
+.investigation-screen .lesson-answer-area h1 { margin: 18px 0 24px; font-size: clamp(27px, 3vw, 34px); }
+.investigation-screen .lesson-options { margin: 0 0 24px; gap: 12px; }
+.investigation-screen .lesson-options label { background: var(--studio-surface); border: 1px solid var(--studio-line); border-radius: 14px; padding: 18px 20px; font-size: 16px; }
+.investigation-screen .lesson-options label.chosen { background: var(--studio-raised); border-color: var(--studio-purple); box-shadow: inset 0 0 0 1px var(--studio-purple); }
+.investigation-screen .lesson-options input { accent-color: var(--studio-purple); }
+.investigation-screen .lesson-options label:not(.chosen):hover { border-color: var(--studio-muted); }
+.investigation-screen .lesson-body .start-button { width: auto; max-width: 100%; background: var(--studio-yellow); color: var(--studio-paper-ink); box-shadow: none; padding: 15px 24px; border-radius: 14px; min-height: 50px; font-size: 16px; margin-top: 12px; }
+.investigation-screen .answer-feedback { border: 0; border-radius: 0; padding: 18px 0; background: none; border-top: 1px solid var(--studio-line); }
+.investigation-screen .answer-feedback p { font-size: 15px; }
+.investigation-screen .answer-feedback.correct { color: var(--studio-green); }
+.investigation-screen .answer-feedback.retry { color: var(--studio-yellow); }
+.investigation-screen .lesson-finished { max-width: 680px; padding: 44px; background: var(--studio-paper); border-radius: 8px 28px 28px 8px; box-shadow: 5px 5px 0 var(--studio-line); color: var(--studio-paper-ink); margin: 44px auto 0; }
+.investigation-screen .lesson-finished p { color: var(--studio-paper-muted); }
+.investigation-screen .lesson-finished .lesson-trophy { color: var(--studio-paper-ink); }
+@media (max-width: 760px) {
+  .investigation-screen { padding: 16px 20px 36px; }
+  .investigation-screen .lesson-top { gap: 10px; flex-wrap: wrap; }
+  .investigation-identity { flex-basis: calc(100% - 60px); }
+  .investigation-identity strong { font-size: 21px; }
+  .investigation-identity img { width: 38px; height: 44px; }
+  .investigation-screen .lesson-top progress { flex: 1; }
+  .investigation-steps { gap: 16px; margin: 20px auto 28px; justify-content: space-between; }
+  .investigation-steps li { font-size: 12px; gap: 6px; }
+  .investigation-steps li > span { width: 24px; height: 24px; }
+  .investigation-screen .lesson-introduction, .investigation-screen .lesson-question-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 0; }
+  .investigation-screen .lesson-intro-art { padding: 22px; }
+  .investigation-screen .lesson-kodi { height: 170px; }
+  .investigation-screen .lesson-evidence { padding: 24px; }
+  .investigation-screen .lesson-evidence p { font-size: 18px; margin: 20px 0; }
+  .investigation-screen .lesson-finished { padding: 28px; margin-top: 24px; }
+}
