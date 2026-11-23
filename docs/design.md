@@ -1,5 +1,7 @@
 # Direção visual do Kodilii
 
+Desde 23/11/2026, o estilo oficial aprovado é **claymorphism com detalhes sketch**, documentado em [design-clay.md](design-clay.md). As descrições abaixo registram a base do ateliê; o acabamento atual usa `clay.css`, carregado após `studio.css`. Novas telas devem seguir a direção aprovada.
+
 ## Ateliê e trilha
 
 A identidade mantém Kodi, Fredoka/Nunito e roxo escuro com amarelo. A conversa e o resultado têm lugares distintos: diálogo à esquerda e folha de criação à direita em telas grandes. No celular, as áreas ficam em sequência. A folha lavanda clara dá contraste à leitura sem transformar toda a aplicação em tema claro.
