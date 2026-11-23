@@ -10,6 +10,12 @@ A home preserva a sidebar e a trilha horizontal sinuosa. O mascote recebe espaç
 
 `frontend/src/studio.css` concentra tokens e estilos dessa revisão, carregados após os estilos existentes. `PromptMission.jsx` organiza conversa, folha, comparação e ações. `App.jsx` organiza a home. Não foram adicionadas dependências ou animações do mascote.
 
+## Última descoberta
+
+A última descoberta, “Confira antes de confiar”, também segue o ateliê. A abertura apresenta Kodi; nas perguntas, a situação fica em uma folha lavanda e as alternativas ao lado. No celular, a situação vem antes das respostas. Os passos “Imaginar”, “Conferir” e “Corrigir” indicam a sequência, e a barra avança assim que uma resposta correta é confirmada. A conclusão usa a mesma folha e mantém a recompensa existente. Os estilos ficam restritos à investigação em `Lesson.jsx` e `studio.css`, sem novas chamadas ao Gemini.
+
+A investigação foi conferida com dados fictícios em 1440 px e 390 px, sem transbordamento horizontal. O fluxo visual percorreu resposta incorreta, nova tentativa, três acertos e conclusão. Os 46 testes e o build passaram; a simulação não alterou o banco do usuário.
+
 ## Referências e avaliação de instalação
 
 Foram consultados os repositórios indicados pelo usuário:
