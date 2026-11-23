@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Lesson from './Lesson.jsx';
 import PromptMission from './PromptMission.jsx';
+import Doodles from './Doodles.jsx';
 import { request, startSession } from './api.js';
 import { lessonStatus } from './progress.js';
 import mascotPath from '../assets/mascote-tablet.png';
 import wavingMascotPath from '../assets/mascote-acenando.png';
-import { ArrowLeft, ArrowRight, Check, Home as HomeIcon, LockKeyhole, Menu, Route, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Home as HomeIcon, LockKeyhole, Menu, Route, Sparkles, Trophy, X, Palette, Search, Lightbulb, Brain, ShieldCheck } from 'lucide-react';
 
 function Logo() {
   return <div className="logo-lockup" aria-label="Kodilii"><span className="logo-k">K</span><span className="logo-name">Kodilii</span></div>;
@@ -18,7 +19,7 @@ function Welcome({ onStart, busy, error }) {
       <div className="dot-pattern pattern-top" /><div className="dot-pattern pattern-bottom" />
       <section className="welcome-content" aria-labelledby="welcome-title">
         <Logo />
-        <div className="mascot-frame"><div className="mascot-halo" /><img src={mascotPath} alt="Kodi, o mascote amarelo do Kodilii, usando headset" /></div>
+        <div className="mascot-frame"><div className="mascot-halo" /><Doodles /><img src={mascotPath} alt="Kodi, o mascote amarelo do Kodilii, usando headset" /></div>
         <div className="welcome-copy"><h1 id="welcome-title">Aprenda IA<br /><span>brincando!</span></h1><p className="welcome-description">Explore ideias, faça descobertas e aprenda a usar a inteligência artificial com o Kodi.</p></div>
         <button className="start-button" type="button" onClick={onStart} disabled={busy}><span>{busy ? 'Carregando…' : 'Começar'}</span><span className="button-arrow" aria-hidden="true"><ArrowRight size={21} /></span></button>
         {error && <p role="alert" className="connection-error">{error}</p>}
@@ -42,10 +43,11 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
         <Logo />
         <button className="sidebar-close journey-back" aria-label="Fechar menu" onClick={() => setMenuOpen(false)}><X size={22} /></button>
         <nav>
-          <a href="#journey-home" onClick={() => setMenuOpen(false)}><HomeIcon size={20} />Início</a>
-          <a className="active" href="#journey-path" onClick={() => setMenuOpen(false)}><Route size={20} />Minha trilha</a>
-          <a href="#journey-goal" onClick={() => setMenuOpen(false)}><Trophy size={20} />Objetivo</a>
+          <a href="#journey-home" onClick={() => setMenuOpen(false)}><span className="clay-nav-icon peach"><HomeIcon size={23} /></span>Início</a>
+          <a className="active" href="#journey-path" onClick={() => setMenuOpen(false)}><span className="clay-nav-icon lavender"><Route size={23} /></span>Minha trilha</a>
+          <a href="#journey-goal" onClick={() => setMenuOpen(false)}><span className="clay-nav-icon butter"><Trophy size={23} /></span>Objetivo</a>
         </nav>
+        <div className="sidebar-kodi"><img src={wavingMascotPath} alt="" /><p>Vamos descobrir<br />juntos?</p><span>Uma ideia de cada vez.</span></div>
         <button className="sidebar-return" disabled={busy} onClick={onBack}><ArrowLeft size={18} />Voltar ao início</button>
       </aside>
       <div className="journey-main" id="journey-home">
@@ -58,7 +60,7 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
       <section className="journey-content" aria-labelledby="journey-title">
         {error && <p role="alert" className="connection-error">{error}</p>}
         {busy && <p role="status">Abrindo a lição…</p>}
-        <div className="journey-intro"><div><span className="journey-overline">Aprender. Imaginar. Descobrir.</span><h2>Pequenas ideias,<br />grandes descobertas.</h2><p>Escolha seu próximo passo. O Kodi vai com você.</p></div><img src={wavingMascotPath} alt="Kodi acenando para você" /></div>
+        <div className="journey-intro"><div><span className="journey-overline">Aprender. Imaginar. Descobrir.</span><h2>Pequenas ideias,<br /><span>grandes descobertas.</span></h2><p>Escolha seu próximo passo. O Kodi vai com você.</p></div><div className="clay-kodi-stage"><Doodles /><img src={wavingMascotPath} alt="Kodi acenando para você" /></div></div>
         <div className="journey-unit-surface">
         <header className="unit-banner">
           <span>UNIDADE 1</span>
@@ -72,7 +74,9 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
         <div className="journey-map" id="journey-path">
           <p className="journey-swipe-hint">Deslize para explorar a trilha <ArrowRight size={15} aria-hidden="true" /></p>
           <ol className="journey-lessons" aria-label="Lições da unidade" tabIndex={0}>
-            {journeyLessons.map((lesson, index) => (
+            {journeyLessons.map((lesson, index) => {
+              const LessonIcon = [Lightbulb, Brain, Search, ShieldCheck][index] || Sparkles;
+              return (
               <li className={`journey-step ${lesson.status}`} key={lesson.id}>
                 {index < journeyLessons.length - 1 && (
                   <svg className="journey-connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -87,11 +91,11 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
                   aria-current={lesson.status === 'current' ? 'step' : undefined}
                   onClick={() => onStartLesson(lesson.id)}
                 >
-                  {lesson.status === 'complete' ? <Check size={32} /> : lesson.status === 'locked' ? <LockKeyhole size={27} /> : <Sparkles size={32} />}
+                  {lesson.status === 'complete' ? <Check size={32} /> : lesson.status === 'locked' ? <LockKeyhole size={27} /> : <LessonIcon size={32} />}
                 </button>
                 <span className="journey-lesson-title">{lesson.title}</span>
               </li>
-            ))}
+            ); })}
           </ol>
           <div className="journey-kodi">
             <p>Vamos nessa!</p>
@@ -102,6 +106,7 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
         <section className="mission-entry" aria-labelledby="mission-title">
           <span className="question-kicker">UNIDADE 2 · CRIANDO COM IA</span>
           <div className="mission-create">
+          <span className="clay-mission-icon peach" aria-hidden="true"><Palette size={30} /></span>
           <h2 id="mission-title">Uma ideia cheia de detalhes</h2>
           <p>{missionStatus === 'locked' ? 'Conclua as quatro descobertas para imaginar com o Kodi.' : 'Conte uma ideia sobre um animal e acrescente um detalhe. Vale inventar!'}</p>
           <button className="start-button" disabled={busy || missionStatus === 'locked'} onClick={() => onStartLesson(5)}>
@@ -110,6 +115,7 @@ export function Home({ onBack, onStartLesson, progress, lessons, busy, error }) 
           </button>
           </div>
           <div className="mission-next-step">
+            <span className="clay-mission-icon mint" aria-hidden="true"><Search size={30} /></span>
             <h3>2. Confira antes de confiar</h3>
             <p>{verificationStatus === 'locked' ? 'Depois de brincar com o Kodi, vamos conferir uma resposta de IA.' : 'Na história vale inventar. E na vida real? Vamos conferir juntos!'}</p>
             <button className="start-button" disabled={busy || verificationStatus === 'locked'} onClick={() => onStartLesson(6)}>
