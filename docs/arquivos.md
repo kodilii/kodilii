@@ -35,16 +35,16 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 
 ## Imagens
 
-Todas ficam em `frontend/assets/`. A aplicação atual importa diretamente `mascote-tablet.png` e `mascote-acenando.png`; as demais são preservadas como material visual fornecido para evolução do projeto. Os nomes abaixo identificam os arquivos, não uma descrição visual verificada das imagens não utilizadas.
+Todas ficam em `frontend/assets/`. Além de tablet e aceno, `frontend/src/kodiExpressions.js` centraliza quatro expressões inspecionadas visualmente e usadas conforme o contexto. As demais imagens são preservadas para evolução do projeto.
 
 | Arquivo | Uso nesta etapa |
 | --- | --- |
 | `mascote-tablet.png` | Kodi na abertura, nas lições e no avatar do chat. |
 | `mascote-acenando.png` | Kodi acompanhando a trilha. |
-| `mascote-feliz.png` | Expressão adicional disponível para futuras telas. |
-| `Kodi Compartilha uma Dica.png` | Imagem adicional reservada para situações de ajuda. |
-| `Mascote Amarelo Pensando com Interrogação.png` | Imagem adicional para situações de reflexão. |
-| `Mascote Amarelo em Pulo de Celebração.png` | Imagem adicional para celebrações. |
+| `mascote-feliz.png` | Feedback de acerto, mensagens com história pronta e assinatura da criação. |
+| `Kodi Compartilha uma Dica.png` | Introduções das lições básicas e dica após resposta incorreta. |
+| `Mascote Amarelo Pensando com Interrogação.png` | Abertura e contexto da investigação; espera pela resposta da IA no chat. |
+| `Mascote Amarelo em Pulo de Celebração.png` | Conclusão de uma lição, substituindo o troféu genérico. |
 | `kodili-morro.png` | Material visual adicional, sem importação na interface atual. |
 | `logo-branco.png` | Imagem de logo disponível; a marca atual também é composta em React/CSS. |
 | `Imagem do ChatGPT 5 de nov. de 2026, 10_40_33-1.png` | Variante visual preservada com o nome original, sem uso no código atual. |
