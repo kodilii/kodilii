@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Circle, Pencil, Send } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
+import { kodiExpressions } from './kodiExpressions.js';
 import { storyChanges, writingParts } from './textAnnotations.js';
 
 const criteria = [['assunto', 'Sua ideia'], ['detalhe', 'Um detalhe novo']];
@@ -74,13 +75,13 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
       <div className="chat-transcript" ref={transcript} role="log" aria-label="Conversa com o Kodi" aria-live="polite" aria-relevant="additions" tabIndex={0}>
         <p className="chat-demo-note">Demonstração acadêmica para adultos · Exemplos fictícios</p>
         {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}>
-          {message.role === 'assistant' && <img className="chat-message-avatar" src={kodi} alt="" />}
+          {message.role === 'assistant' && <img className="chat-message-avatar" src={message.story ? kodiExpressions.happy : kodi} alt="" />}
           <div className="chat-bubble"><span className="chat-author">{message.role === 'assistant' ? 'Kodi' : 'Você'}</span><p>{writingParts(message.text, message.corrections).map((part, i) => part.suggestion ? <span key={i} className="writing-underline">{part.text}</span> : part.text)}</p>
             {message.corrections?.length > 0 && <details className="writing-note"><summary>Dica de escrita do Kodi</summary>{message.corrections.map((item, i) => <div key={i}><p><span>{item.original}</span> → <strong>{item.sugestao}</strong></p><p>{item.explicacao}</p></div>)}<small>Uma sugestão para aprender. Sua ideia continua valendo!</small></details>}
             {message.story && <span className="story-receipt"><BookOpen size={15} aria-hidden="true" /> Uma nova versão da sua história</span>}
           </div>
         </div>)}
-        {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodi} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span> Kodi está pensando…</div></div>}
+        {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodiExpressions.thinking} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span> Kodi está pensando…</div></div>}
       </div>
       <footer className="chat-composer-area">
         {error && <p role="alert" className="connection-error">{error} Sua mensagem está abaixo para tentar novamente.</p>}
@@ -106,7 +107,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
             <h2>Uma ideia.<br />Uma aventura.</h2>
             <p className="story-sheet-text">{changes ? changes.after.map((part, i) => part.changed && part.text.trim() ? <mark className="story-highlight" key={i}>{part.text}</mark> : part.text) : result.story.text}</p>
             {changes && <p className="story-highlight-legend">Marca-texto: trechos novos ou alterados nesta versão.</p>}
-            <div className="story-signature"><img src={kodi} alt="" /><span>Inventada por você e Kodi</span></div>
+            <div className="story-signature"><img src={kodiExpressions.happy} alt="" /><span>Inventada por você e Kodi</span></div>
           </> : <div className="story-empty"><img src={kodi} alt="Kodi esperando sua ideia" /><h2>O começo é seu.</h2><p>Conte um animal e algo sobre ele. Sua história aparece aqui.</p></div>}
           <small className="story-fiction-note">Uma história de faz de conta.</small>
         </article>

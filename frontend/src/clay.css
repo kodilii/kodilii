@@ -1,4 +1,7 @@
 /* Estilo oficial: massinha nos controles, lápis apenas nos enfeites. */
+.kodi-feedback-expression { width: 64px; height: 76px; object-fit: contain; flex-shrink: 0; }
+.kodi-completion-expression { display: block; width: 160px; height: 180px; object-fit: contain; margin: 12px auto 24px; }
+@media (max-width: 560px) { .kodi-feedback-expression { width: 48px; height: 60px; } }
 :root {
   --studio-bg: #201b30;
   --studio-surface: #302740;

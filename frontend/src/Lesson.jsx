@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, Lightbulb, Search, Trophy } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Search } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
+import { kodiExpressions } from './kodiExpressions.js';
 
 export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
   const [stage, setStage] = useState('intro');
@@ -64,7 +65,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
         {error && <p className="connection-error" role="alert">{error} Sua resposta continua aqui.</p>}
         {stage === 'intro' && <div className="lesson-introduction">
           <div className="lesson-intro-art">
-          <img className="lesson-kodi" src={kodi} alt="Kodi com seu tablet" />
+          <img className="lesson-kodi" src={investigation ? kodiExpressions.thinking : kodiExpressions.hint} alt={investigation ? 'Kodi pensando em uma pergunta' : 'Kodi apresentando uma descoberta'} />
           {investigation && <span>Vamos olhar mais de perto?</span>}
           </div>
           <div className="lesson-intro-copy">
@@ -77,7 +78,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
           <div className="lesson-situation">
           <div className="question-kicker">DESCOBERTA {index + 1} DE {questions.length}</div>
           {question.context && <aside className="lesson-evidence" aria-label="Situação para investigar">{investigation && <BookOpen size={26} aria-hidden="true" />}<span>{investigation ? 'Nossa investigação' : 'CENÁRIO DA ATIVIDADE'}</span><p>{question.context}</p>{investigation && <small>Um exemplo para pensar com o Kodi.</small>}</aside>}
-          {investigation && <div className="investigation-companion"><img src={kodi} alt="" /><p>Observe a situação.<br />Depois, escolha sua resposta.</p></div>}
+          {investigation && <div className="investigation-companion"><img src={kodiExpressions.thinking} alt="" /><p>Observe a situação.<br />Depois, escolha sua resposta.</p></div>}
           </div>
           <div className="lesson-answer-area">
           {investigation && <span className="investigation-prompt-label"><Search size={16} aria-hidden="true" />Sua vez de descobrir</span>}
@@ -93,7 +94,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
           </fieldset>
           <div aria-live="polite" aria-atomic="true">
             {feedback && <div className={`answer-feedback ${feedback}`}>
-              {feedback === 'correct' ? <Check aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
+              <img className="kodi-feedback-expression" src={feedback === 'correct' ? kodiExpressions.happy : kodiExpressions.hint} alt="" />
               <div><strong>{feedback === 'correct' ? 'Boa descoberta!' : 'Vamos pensar mais um pouco?'}</strong><p>{feedbackMessage}</p></div>
             </div>}
           </div>
@@ -103,7 +104,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
           </div>
         </div>}
         {stage === 'finished' && <div className="lesson-finished">
-          <Trophy className="lesson-trophy" size={64} aria-hidden="true" />
+          <img className="kodi-completion-expression" src={kodiExpressions.celebrating} alt="Kodi comemorando sua descoberta" />
           <h1 ref={titleRef} tabIndex={-1}>{lesson.id === 4 ? 'Você concluiu sua primeira trilha!' : lesson.id === 6 ? 'Investigação concluída!' : 'Você fez uma nova descoberta!'}</h1>
           <p>{result.awardedXp === 0
             ? `Revisão concluída! Os ${lesson.xp} XP desta lição já estão no seu progresso.`
