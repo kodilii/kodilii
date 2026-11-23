@@ -35,6 +35,12 @@ Este guia descreve os arquivos versionados nesta etapa. Frontend e backend são 
 
 ## Imagens
 
+### Vídeo de apresentação da unidade 2
+
+`frontend/assets/wqewqeewqeqw.mp4` é o vídeo fornecido pelo usuário (25,24 segundos, largura de 1920 px, aproximadamente 58 MB). `frontend/src/KodiVideo.jsx` apresenta uma capa com reprodução manual na folha do ateliê. O elemento de vídeo só é montado ao tocar em assistir e usa controles nativos, reprodução inline e `preload="none"`. A história pronta substitui o vídeo; o botão de rever permite alternar sem perder a história. Ao desmontar o player, a reprodução é pausada. Em erro, a atividade permanece disponível.
+
+Verificado em Chrome com dados fictícios: nenhum download do MP4 antes do clique, decodificação do arquivo, substituição pela história e retorno à explicação. Capturas em desktop e celular, sem transbordamento horizontal. Build aprovado. O arquivo original foi preservado; ainda não há faixa de legendas sincronizadas. A orientação textual da atividade continua disponível na interface.
+
 Todas ficam em `frontend/assets/`. Além de tablet e aceno, `frontend/src/kodiExpressions.js` centraliza quatro expressões inspecionadas visualmente e usadas conforme o contexto. As demais imagens são preservadas para evolução do projeto.
 
 | Arquivo | Uso nesta etapa |
