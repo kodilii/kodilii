@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Check, Circle, Pencil, Send } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 import { kodiExpressions } from './kodiExpressions.js';
 import { storyChanges, writingParts } from './textAnnotations.js';
+import KodiVideo from './KodiVideo.jsx';
 
 const criteria = [['assunto', 'Sua ideia'], ['detalhe', 'Um detalhe novo']];
 const greeting = { role: 'assistant', text: 'Oi! Vamos imaginar um animal? 🐾 Pode ser de verdade ou inventado. Me conta sua ideia!' };
@@ -11,6 +12,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState(() => [greeting, ...history]);
   const [result, setResult] = useState(initialResult);
+  const [showVideo, setShowVideo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [practicing, setPracticing] = useState(false);
@@ -38,6 +40,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
       const response = await onEvaluate(text, action, retryMessage.current.id);
       retryMessage.current = null;
       setResult(response);
+      if (response.story) setShowVideo(false);
       setMessages(previous => [...previous.slice(0, -1), { ...previous.at(-1), corrections: response.feedback.correcoes || [] }, { role: 'assistant', text: response.feedback.comentario,
         ...(response.passed && response.feedback.historia ? { story: response.feedback.historia } : {}) }]);
       if (action === 'revise' && response.passed) { setEditingStory(false); setPracticing(false); }
@@ -103,14 +106,15 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
         <div className="studio-section-label"><span>Sua criação</span><span>02</span></div>
         <article className={`story-sheet ${result?.story ? 'has-story' : ''}`} aria-live="polite">
           <div className="story-sheet-top"><BookOpen size={23} aria-hidden="true" /><span>Histórias do Kodilii</span></div>
-          {result?.story ? <>
+          {result?.story && !showVideo ? <>
             <h2>Uma ideia.<br />Uma aventura.</h2>
             <p className="story-sheet-text">{changes ? changes.after.map((part, i) => part.changed && part.text.trim() ? <mark className="story-highlight" key={i}>{part.text}</mark> : part.text) : result.story.text}</p>
             {changes && <p className="story-highlight-legend">Marca-texto: trechos novos ou alterados nesta versão.</p>}
             <div className="story-signature"><img src={kodiExpressions.happy} alt="" /><span>Inventada por você e Kodi</span></div>
-          </> : <div className="story-empty"><img src={kodi} alt="Kodi esperando sua ideia" /><h2>O começo é seu.</h2><p>Conte um animal e algo sobre ele. Sua história aparece aqui.</p></div>}
-          <small className="story-fiction-note">Uma história de faz de conta.</small>
+          </> : <KodiVideo />}
+          {result?.story && !showVideo && <small className="story-fiction-note">Uma história de faz de conta.</small>}
         </article>
+        {result?.story && <button className="studio-back kodi-video-toggle" aria-pressed={showVideo} onClick={() => setShowVideo(value => !value)}>{showVideo ? 'Voltar à minha história' : 'Rever a explicação do Kodi'}</button>}
         {changes && <details className="chat-story-comparison"><summary>O que você mudou?</summary><p><strong>Seu pedido:</strong> {result.story.change}</p><p><strong>Antes:</strong> {changes.before.map((part, i) => part.changed && part.text.trim() ? <del key={i}>{part.text}</del> : part.text)}</p><p>Riscado: o que saiu ou foi substituído. A nova versão está destacada na folha acima.</p></details>}
         {result?.story && <div className="studio-story-actions">
           <button className="start-button" disabled={busy || editingStory} onClick={() => { setPracticing(true); setEditingStory(true); requestAnimationFrame(() => input.current?.focus()); }}><Pencil size={18} />{editingStory ? 'Conte sua mudança ao Kodi' : 'Mude uma coisa'}</button>
