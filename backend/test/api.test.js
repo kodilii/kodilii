@@ -517,3 +517,75 @@ test('catálogo público e recompensas do servidor permanecem coerentes', () => 
     assert.equal(lesson.xp, catalog[id].xp);
   }
 });
+
+test('atalho conclui lição sem respostas, respeita ordem e não duplica XP', async () => {
+  const app = await start();
+  try {
+    const c = app.client();
+    await c.call('/session', {});
+    assert.equal((await c.call('/lessons/2/skip', {})).status, 409);
+    assert.equal((await c.call('/lessons/1/complete', { skip: true })).status, 409);
+    const skipped = await c.call('/lessons/1/skip', {});
+    assert.equal(skipped.status, 200);
+    assert.equal(skipped.body.skipped, true);
+    assert.equal(skipped.body.awardedXp, 20);
+    assert.equal((await c.call('/lessons/1/skip', {})).body.awardedXp, 0);
+    assert.equal((await c.call('/lessons/2')).status, 200);
+    assert.equal((await c.call('/lessons/1/answers', { questionIndex: 1, optionIndex: 0 })).status, 409);
+    for (const id of [2, 3, 4]) assert.equal((await c.call(`/lessons/${id}/skip`, {})).status, 200);
+    assert.equal((await c.call('/missions/prompt')).status, 200);
+    assert.equal((await c.call('/lessons/6/skip', {})).status, 409);
+    assert.equal((await c.call('/progress')).body.xp, 120);
+    assert.equal((await app.client().call('/lessons/1/skip', {})).status, 401);
+  } finally { await app.close(); }
+});
+
+test('nova história limpa contexto e recibos sem apagar XP ou liberar cota', async t => {
+  let now = Date.now(); t.mock.method(Date, 'now', () => now);
+  const histories = [];
+  const app = await start(undefined, { tutor: async (prompt, context) => {
+    histories.push(context.history.length);
+    return { emTema: true, assunto: true, detalhe: true, comentario: 'Vamos imaginar!', historia: 'O hamster voou até a Lua em uma bicicleta.' };
+  } });
+  try {
+    const c = app.client(); const other = app.client();
+    await c.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    await other.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    await c.call('/missions/prompt', { prompt: 'Um hamster', requestId: 'primeira-ideia' });
+    now += 11000;
+    await c.call('/missions/prompt', { prompt: 'Ele voa de bicicleta' });
+    assert.equal((await c.call('/progress')).body.xp, 160);
+    assert.equal((await c.call('/lessons/6/skip', {})).body.awardedXp, 40);
+    await other.call('/missions/prompt', { prompt: 'Um gato' });
+    const reset = await c.call('/missions/prompt/reset', {});
+    assert.equal(reset.status, 200);
+    assert.equal(reset.body.progress.xp, 200);
+    const reopened = (await c.call('/missions/prompt')).body;
+    assert.deepEqual(reopened.history, []); assert.equal(reopened.lastResult, null);
+    assert.equal((await other.call('/missions/prompt')).body.history.length, 2);
+    assert.ok((await c.call('/lessons/6')).body.questions[0].context.startsWith('Vamos usar um exemplo novo'));
+    assert.equal((await c.call('/missions/prompt', { prompt: 'Um hamster', requestId: 'primeira-ideia' })).status, 429);
+    now += 11000;
+    const fresh = await c.call('/missions/prompt', { prompt: 'Um hamster', requestId: 'primeira-ideia' });
+    assert.equal(fresh.status, 200); assert.equal(fresh.body.passed, false);
+    assert.equal(histories.at(-1), 0); assert.equal(fresh.body.awardedXp, 0);
+  } finally { await app.close(); }
+});
+
+test('reset não concorre com resposta pendente do tutor', async () => {
+  let release; let started;
+  const ready = new Promise(resolve => { started = resolve; });
+  const app = await start(undefined, { tutor: async () => {
+    started(); await new Promise(resolve => { release = resolve; });
+    return { emTema: true, assunto: true, detalhe: false, comentario: 'O que ele gosta de fazer?' };
+  } });
+  try {
+    const c = app.client(); await c.call('/session', { legacyCompleted: [1, 2, 3, 4] });
+    const response = c.call('/missions/prompt', { prompt: 'Um hamster' });
+    await ready;
+    assert.equal((await c.call('/missions/prompt/reset', {})).status, 409);
+    release(); await response;
+    assert.equal((await c.call('/missions/prompt/reset', {})).status, 200);
+    assert.deepEqual((await c.call('/missions/prompt')).body.history, []);
+  } finally { release?.(); await app.close(); }
+});
