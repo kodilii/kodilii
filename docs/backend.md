@@ -127,3 +127,10 @@ Limites locais: 20 chamadas por janela móvel de 24 horas para a instalação, 5
 Esses diagnósticos não alteram progresso nem passam pelos limites locais; consomem cota real. São verificações amostrais, não garantias das respostas futuras. Os testes automatizados usam provedores simulados para validar regras do servidor e falhas sem consumir Gemini.
 
 A integração continua uma demonstração acadêmica operada por adultos com exemplos fictícios. Consulte os [termos do Gemini](https://ai.google.dev/gemini-api/terms), [disponibilidade e preços](https://ai.google.dev/gemini-api/docs/pricing) e [orientações para falhas temporárias](https://ai.google.dev/gemini-api/docs/troubleshooting?hl=pt-BR). As regras do tutor orientam o modelo; proteção de chave, limites e recompensa única são aplicados pelo servidor.
+
+## Conclusão por atalho e nova história
+
+- `POST /api/lessons/:id/skip` com `{}`: conclui uma lição objetiva disponível (1–4 ou 6), sem exigir respostas. Retorna `skipped: true`, `progress` e `awardedXp`; é idempotente quanto à recompensa. Não cria linhas de respostas corretas. Usa a mesma conclusão persistente das lições comuns. O endpoint normal `/complete` continua exigindo todos os acertos, mesmo se o cliente enviar `skip: true` no corpo.
+- `POST /api/missions/prompt/reset` com `{}`: exige unidade 1 concluída e sessão válida. Limpa histórico, história, recibos de reenvio, contexto da investigação e ajuda acumulada apenas da sessão atual. Retorna histórico vazio, `lastResult: null` e progresso preservado. Não limpa `tutor_usage` nem conclusões. Retorna 409 enquanto houver resposta pendente, evitando que ela restaure a conversa apagada.
+
+Ambas as rotas usam a validação de origem e cookie existente. Os atalhos são acessíveis aos usuários desta demonstração, sem permissão especial de professor.

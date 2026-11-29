@@ -42,3 +42,9 @@ Use uma tela compartilhada. A turma discute e uma pessoa digita ou seleciona. N�
 - Histórico sumiu: ele expira após 30 minutos sem uso ou reinício do servidor. XP permanece no SQLite; excluir cookies cria outra sessão.
 
 Os diagnósticos `node scripts/check-gemini.js` (uma chamada, até duas com repetição) e `node scripts/check-kodi-conversation.js` (quatro chamadas, até oito com repetições) usam exemplos fictícios e não alteram o progresso. Consomem a cota real do provedor; não execute repetidamente durante a apresentação.
+
+## Atalhos para apresentação
+
+Nas lições objetivas, **Pular e concluir lição** conclui a lição atual sem responder às perguntas, concede seus XP uma única vez e libera o próximo passo. O botão aparece na introdução e nas perguntas, identificado como apresentação. A sequência de desbloqueio continua valendo. Esse atalho também está disponível na investigação final; não pula a conversa com IA. Não registra respostas fictícias como acertos. A conclusão usa o mesmo registro de progresso das lições comuns, portanto o banco não distingue permanentemente uma conclusão pelo atalho.
+
+No ateliê, **Nova história** apaga a conversa atual, a história, as comparações, as dicas de escrita e o contexto usado na investigação. A interface volta à mensagem inicial e à capa do vídeo. Os XP, lições concluídas e limites de chamadas permanecem. O reset não chama o Gemini e não recupera a história apagada. Aguarde uma resposta pendente antes de recomeçar.
