@@ -69,6 +69,14 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
       }
       if (!visitor) fail(401, 'Não foi possível reconhecer este navegador. Recarregue a página.');
       if (req.method === 'GET' && path === '/api/progress') return send(200, store.progress(visitor));
+      if (req.method === 'POST' && path === '/api/missions/prompt/reset') {
+        await body(req);
+        store.missionAvailable(visitor);
+        if (conversations.get(visitor)?.pending) fail(409, 'Espere o Kodi terminar antes de começar outra história.');
+        store.resetTutorLearning(visitor);
+        conversations.delete(visitor);
+        return send(200, { history: [], lastResult: null, progress: store.progress(visitor) });
+      }
       if (path === '/api/missions/prompt' && ['GET', 'POST'].includes(req.method)) {
         store.missionAvailable(visitor);
         const chat = conversation(visitor);
@@ -123,7 +131,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
         }
         return send(200, chat.lastResult);
       }
-      const match = path.match(/^\/api\/lessons\/([1-46])(?:\/(answers|complete))?$/);
+      const match = path.match(/^\/api\/lessons\/([1-46])(?:\/(answers|complete|skip))?$/);
       if (match) {
         const id = Number(match[1]);
         if (req.method === 'GET' && !match[2]) {
@@ -144,6 +152,7 @@ export function createApp({ dbPath = ':memory:', tutor = createTutor(), secureCo
           const input = await body(req);
           if (match[2] === 'answers') return send(200, store.answer(visitor, id, input.questionIndex, input.optionIndex));
           if (match[2] === 'complete') return send(200, store.complete(visitor, id));
+          if (match[2] === 'skip') return send(200, { ...store.complete(visitor, id, { skip: true }), skipped: true });
         }
       }
       fail(404, 'Rota não encontrada.');

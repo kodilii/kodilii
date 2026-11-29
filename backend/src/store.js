@@ -105,6 +105,9 @@ export function createStore(path, now = Date.now) {
     close: () => db.close(),
     exists: visitor => Boolean(db.prepare('SELECT 1 FROM visitors WHERE token_hash = ?').get(visitor)),
     progress,
+    resetTutorLearning(visitor) {
+      db.prepare('DELETE FROM tutor_learning WHERE visitor = ?').run(visitor);
+    },
     tutorGuidance(visitor) {
       const row = db.prepare('SELECT * FROM tutor_learning WHERE visitor = ?').get(visitor);
       const elapsed = row ? Math.max(0, now() - row.started_at) : 0;
@@ -177,12 +180,12 @@ export function createStore(path, now = Date.now) {
       `).run(visitor, id, index, correct ? 1 : 0);
       return { correct, message: correct ? question.explanation : question.hint };
     },
-    complete(visitor, id) {
+    complete(visitor, id, { skip = false } = {}) {
       return transaction(() => {
         const lesson = available(visitor, id);
         if (progress(visitor).completed.includes(id)) return { progress: progress(visitor), awardedXp: 0 };
         const count = db.prepare('SELECT COUNT(*) AS count FROM answers WHERE visitor = ? AND lesson_id = ? AND correct = 1').get(visitor, id).count;
-        if (count !== lesson.questions.length) fail(409, 'Responda corretamente a todas as perguntas antes de concluir.');
+        if (!skip && count !== lesson.questions.length) fail(409, 'Responda corretamente a todas as perguntas antes de concluir.');
         db.prepare("INSERT INTO completions(visitor, lesson_id, xp, source) VALUES (?, ?, ?, 'lesson')").run(visitor, id, lesson.xp);
         return { progress: progress(visitor), awardedXp: lesson.xp };
       });
