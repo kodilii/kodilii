@@ -8,13 +8,16 @@ import KodiVideo from './KodiVideo.jsx';
 const criteria = [['assunto', 'Sua ideia'], ['detalhe', 'Um detalhe novo']];
 const greeting = { role: 'assistant', text: 'Oi! Vamos imaginar um animal? 🐾 Pode ser de verdade ou inventado. Me conta sua ideia!' };
 
-export default function PromptMission({ onExit, onEvaluate, history = [], initialResult = null }) {
+export default function PromptMission({ onExit, onEvaluate, onReset, history = [], initialResult = null }) {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState(() => [greeting, ...history]);
   const [result, setResult] = useState(initialResult);
   const [showVideo, setShowVideo] = useState(false);
+  const [storySession, setStorySession] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState('');
   const [practicing, setPracticing] = useState(false);
   const [editingStory, setEditingStory] = useState(() => initialResult?.action === 'revise' && !initialResult.passed && Boolean(initialResult.story));
   const retryMessage = useRef(null);
@@ -54,6 +57,23 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
     }
   }
 
+  async function resetStory() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true); setResetting(true); setResetError('');
+    try {
+      await onReset();
+      setMessages([greeting]); setResult(null); setPrompt(''); setError('');
+      setPracticing(false); setEditingStory(false); setShowVideo(false);
+      setStorySession(value => value + 1);
+      retryMessage.current = null;
+    } catch (error) { setResetError(error.message); }
+    finally {
+      pending.current = false; setBusy(false); setResetting(false);
+      requestAnimationFrame(() => input.current?.focus());
+    }
+  }
+
   const changes = result?.story?.previousText ? storyChanges(result.story.previousText, result.story.text) : null;
   return <main className="kodi-chat-screen">
     <section className="kodi-chat" aria-labelledby="chat-title">
@@ -74,6 +94,8 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
       </div>
       <div className="studio-workspace">
       <div className="studio-dialogue">
+      {onReset && <div className="story-reset-actions"><button className="chat-practice" disabled={busy} onClick={resetStory}>{resetting ? 'Recomeçando…' : 'Nova história'}</button><small>Limpa esta conversa. Seus XP continuam guardados.</small></div>}
+      {resetError && <p className="connection-error" role="alert">{resetError}</p>}
       <div className="studio-section-label"><span>Converse com o Kodi</span><span>01</span></div>
       <div className="chat-transcript" ref={transcript} role="log" aria-label="Conversa com o Kodi" aria-live="polite" aria-relevant="additions" tabIndex={0}>
         <p className="chat-demo-note">Demonstração acadêmica para adultos · Exemplos fictícios</p>
@@ -84,7 +106,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
             {message.story && <span className="story-receipt"><BookOpen size={15} aria-hidden="true" /> Uma nova versão da sua história</span>}
           </div>
         </div>)}
-        {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodiExpressions.thinking} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span> Kodi está pensando…</div></div>}
+        {busy && <div className="chat-message assistant"><img className="chat-message-avatar" src={kodiExpressions.thinking} alt="" /><div className="chat-bubble chat-thinking" role="status"><span aria-hidden="true">•••</span>{resetting ? 'Preparando uma nova história…' : 'Kodi está pensando…'}</div></div>}
       </div>
       <footer className="chat-composer-area">
         {error && <p role="alert" className="connection-error">{error} Sua mensagem está abaixo para tentar novamente.</p>}
@@ -111,7 +133,7 @@ export default function PromptMission({ onExit, onEvaluate, history = [], initia
             <p className="story-sheet-text">{changes ? changes.after.map((part, i) => part.changed && part.text.trim() ? <mark className="story-highlight" key={i}>{part.text}</mark> : part.text) : result.story.text}</p>
             {changes && <p className="story-highlight-legend">Marca-texto: trechos novos ou alterados nesta versão.</p>}
             <div className="story-signature"><img src={kodiExpressions.happy} alt="" /><span>Inventada por você e Kodi</span></div>
-          </> : <KodiVideo />}
+          </> : <KodiVideo key={storySession} />}
           {result?.story && !showVideo && <small className="story-fiction-note">Uma história de faz de conta.</small>}
         </article>
         {result?.story && <button className="studio-back kodi-video-toggle" aria-pressed={showVideo} onClick={() => setShowVideo(value => !value)}>{showVideo ? 'Voltar à minha história' : 'Rever a explicação do Kodi'}</button>}

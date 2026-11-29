@@ -3,7 +3,7 @@ import { ArrowLeft, BookOpen, Check, Search } from 'lucide-react';
 import kodi from '../assets/mascote-tablet.png';
 import { kodiExpressions } from './kodiExpressions.js';
 
-export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
+export default function Lesson({ lesson, onExit, onComplete, onCheck, onSkip }) {
   const [stage, setStage] = useState('intro');
   const [index, setIndex] = useState(lesson.resumeIndex || 0);
   const [selected, setSelected] = useState(null);
@@ -52,6 +52,15 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
     }
   }
 
+  async function skipLesson() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true); setError('');
+    try { setResult(await onSkip()); setStage('finished'); }
+    catch (error) { setError(error.message); }
+    finally { pending.current = false; setBusy(false); }
+  }
+
   return (
     <main className={`lesson-screen ${investigation ? 'investigation-screen' : ''}`}>
       <header className="lesson-top">
@@ -62,6 +71,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
       </header>
       {investigation && <ol className="investigation-steps" aria-label="Etapas da investigação">{['Imaginar', 'Conferir', 'Corrigir'].map((label, step) => <li key={label} className={step < answeredCount ? 'is-complete' : ''} aria-current={stage !== 'finished' && step === index ? 'step' : undefined}><span>{step < answeredCount ? <Check size={16} aria-hidden="true" /> : step + 1}</span>{label}</li>)}</ol>}
       <section className="lesson-body">
+        {stage !== 'finished' && onSkip && <div className="lesson-demo-actions"><span>Apresentação</span><button className="chat-practice" disabled={busy} onClick={skipLesson}>Pular e concluir lição</button></div>}
         {error && <p className="connection-error" role="alert">{error} Sua resposta continua aqui.</p>}
         {stage === 'intro' && <div className="lesson-introduction">
           <div className="lesson-intro-art">
@@ -106,6 +116,7 @@ export default function Lesson({ lesson, onExit, onComplete, onCheck }) {
         {stage === 'finished' && <div className="lesson-finished">
           <img className="kodi-completion-expression" src={kodiExpressions.celebrating} alt="Kodi comemorando sua descoberta" />
           <h1 ref={titleRef} tabIndex={-1}>{lesson.id === 4 ? 'Você concluiu sua primeira trilha!' : lesson.id === 6 ? 'Investigação concluída!' : 'Você fez uma nova descoberta!'}</h1>
+          {result.skipped && <p>Lição concluída pelo atalho de apresentação. Você pode voltar para responder depois.</p>}
           <p>{result.awardedXp === 0
             ? `Revisão concluída! Os ${lesson.xp} XP desta lição já estão no seu progresso.`
             : lesson.nextTitle

@@ -177,20 +177,20 @@ function App() {
     finally { setBusy(false); }
   }
 
-  async function finishLesson() {
-    const result = await request('/lessons/' + activeLesson.id + '/complete', {});
+  async function finishLesson(skip = false) {
+    const result = await request('/lessons/' + activeLesson.id + (skip ? '/skip' : '/complete'), {});
     setProgress(result.progress);
     return result;
   }
 
   if (screen === 'welcome') return <Welcome onStart={enter} busy={busy} error={error} />;
-  if (screen === 'mission') return <PromptMission history={activeLesson.history} initialResult={activeLesson.lastResult} onExit={() => navigate('home')} onEvaluate={async (prompt, action, requestId) => {
+  if (screen === 'mission') return <PromptMission history={activeLesson.history} initialResult={activeLesson.lastResult} onExit={() => navigate('home')} onReset={() => request('/missions/prompt/reset', {})} onEvaluate={async (prompt, action, requestId) => {
     const result = await request('/missions/prompt', { prompt, action, requestId }, 30000);
     setProgress(result.progress);
     return result;
   }} />;
   if (screen === 'lesson') return <Lesson key={activeLesson.id}
-    lesson={activeLesson} onExit={() => navigate('home')} onComplete={finishLesson}
+    lesson={activeLesson} onExit={() => navigate('home')} onComplete={finishLesson} onSkip={() => finishLesson(true)}
     onCheck={(questionIndex, optionIndex) => request('/lessons/' + activeLesson.id + '/answers', { questionIndex, optionIndex })} />;
   return <Home onBack={() => navigate('welcome')} onStartLesson={openLesson}
     progress={progress} lessons={lessons} busy={busy} error={error} />;
